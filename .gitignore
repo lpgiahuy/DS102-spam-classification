@@ -1,0 +1,13 @@
+# Dữ liệu cuộc thi: không đưa lên GitHub
+data/*
+!data/README.txt
+*.csv
+!submissions/*.csv
+
+cache/
+/artifacts/pipeline*
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+.env

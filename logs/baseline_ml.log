@@ -1,0 +1,27 @@
+train+dev: (15896, 9) | test: (3974, 9)
+level-1 wc_lr        CV F1-macro 0.7212
+level-1 wc_svm       CV F1-macro 0.7252
+level-1 ch16_svm     CV F1-macro 0.7243
+level-1 vi_svm       CV F1-macro 0.6841
+level-1 vi_nblr      CV F1-macro 0.6672
+k-NN label rates CV F1-macro 0.6169
+
+Level-2 5-fold CV (train+dev): F1-macro = 0.7696  (84 đặc trưng)
+              precision    recall  f1-score   support
+
+           0     0.9343    0.9328    0.9336     11695
+           1     0.6758    0.6491    0.6622       228
+           2     0.5814    0.6132    0.5969      1223
+           3     0.8923    0.8796    0.8859      2750
+
+    accuracy                         0.8949     15896
+   macro avg     0.7709    0.7687    0.7696     15896
+weighted avg     0.8962    0.8949    0.8955     15896
+
+Confusion matrix:
+ [[10909    50   494   242]
+ [   58   148     6    16]
+ [  439     0   750    34]
+ [  270    21    40  2419]]
+
+Đã ghi D:\Learning\Chuyên ngành\DS102 - Học máy thống kê\Đồ án\ML\submission_classical.csv {0: 0.727, 1: 0.012, 2: 0.086, 3: 0.176}

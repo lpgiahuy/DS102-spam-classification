@@ -1,0 +1,22 @@
+[ 132s] level-1 wc_lr        CV F1-macro 0.7210
+[ 132s] level-1 wc_svm       CV F1-macro 0.7252
+[ 132s] level-1 ch16_svm     CV F1-macro 0.7243
+[ 132s] level-1 vi_svm       CV F1-macro 0.6841
+[ 132s] level-1 vi_nblr      CV F1-macro 0.6672
+[ 132s] transformer phobert      CV F1-macro 0.7777 (seeds [42, 1])
+[ 132s] transformer phobert_ctx  CV F1-macro 0.7858 (seeds [42, 1])
+[ 132s] transformer visobert     CV F1-macro 0.7503 (seeds [42, 1])
+[ 132s] transformer visobert_ctx CV F1-macro 0.7500 (seeds [42, 1])
+[ 132s] transformer phobert_desc CV F1-macro 0.7942 (seeds [42, 1])
+[ 280s] soft voting 5 transformer: 0.7902
+[ 379s] đầy đủ                            0.8082 [0.8041 0.8116 0.8087]  từng nhãn [0.949 0.681 0.686 0.916]
+[ 379s] không trộn LogReg                 0.8051 [0.8016 0.8081 0.8056]  từng nhãn [0.949 0.677 0.681 0.914]  so với đầy đủ -0.0031, giảm ở 3/3
+[ 379s] không nhân xác suất nhãn 1        0.8069 [0.8055 0.8075 0.8079]  từng nhãn [0.949 0.677 0.686 0.915]  so với đầy đủ -0.0012, giảm ở 2/3
+[ 448s] bỏ 5 transformer                  0.7721 [0.7681 0.7748 0.7734]  từng nhãn [0.933 0.669 0.604 0.883]  so với đầy đủ -0.0361, giảm ở 3/3
+[ 516s] bỏ TF-IDF                         0.8066 [0.8044 0.8077 0.8076]  từng nhãn [0.949 0.676 0.686 0.915]  so với đầy đủ -0.0016, giảm ở 2/3
+[ 586s] bỏ k-NN                           0.8071 [0.8026 0.8111 0.8077]  từng nhãn [0.949 0.678 0.684 0.917]  so với đầy đủ -0.0010, giảm ở 3/3
+[ 650s] bỏ 38 đặc trưng thủ công          0.8044 [0.8064 0.8017 0.8051]  từng nhãn [0.949 0.672 0.682 0.914]  so với đầy đủ -0.0037, giảm ở 2/3
+[ 725s] bỏ 13 đặc trưng sản phẩm          0.8054 [0.8027 0.8079 0.8056]  từng nhãn [0.949 0.673 0.687 0.913]  so với đầy đủ -0.0028, giảm ở 3/3
+[ 799s] bỏ 2 ViSoBERT                     0.8032 [0.8013 0.8037 0.8045]  từng nhãn [0.948 0.674 0.677 0.913]  so với đầy đủ -0.0050, giảm ở 3/3
+[ 870s] bỏ 3 PhoBERT                      0.7955 [0.7935 0.7957 0.7973]  từng nhãn [0.944 0.677 0.657 0.904]  so với đầy đủ -0.0126, giảm ở 3/3
+[ 937s] chỉ giữ phobert_desc              0.7991 [0.7977 0.8007 0.799 ]  từng nhãn [0.947 0.664 0.674 0.912]  so với đầy đủ -0.0090, giảm ở 3/3

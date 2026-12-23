@@ -1,0 +1,29 @@
+[   1s] train+dev: (15896, 9) | test: (3974, 9)
+[ 133s] level-1 wc_lr        CV F1-macro 0.7210
+[ 133s] level-1 wc_svm       CV F1-macro 0.7252
+[ 133s] level-1 ch16_svm     CV F1-macro 0.7243
+[ 133s] level-1 vi_svm       CV F1-macro 0.6841
+[ 133s] level-1 vi_nblr      CV F1-macro 0.6672
+[ 133s] transformer phobert      CV F1-macro 0.7777 (seeds [42, 1])
+[ 133s] transformer phobert_ctx  CV F1-macro 0.7858 (seeds [42, 1])
+[ 133s] transformer visobert     CV F1-macro 0.7503 (seeds [42, 1])
+[ 133s] transformer visobert_ctx CV F1-macro 0.7500 (seeds [42, 1])
+[ 133s] transformer phobert_desc CV F1-macro 0.7942 (seeds [42, 1])
+[ 305s] ma trận tầng 2: (15896, 104)
+[ 403s] F1-macro CV: 0.8082  (3 cách chia fold: [0.8041 0.8116 0.8087])
+              precision    recall  f1-score   support
+
+           0     0.9505    0.9466    0.9485     11695
+           1     0.6756    0.6667    0.6711       228
+           2     0.6606    0.7065    0.6827      1223
+           3     0.9198    0.9087    0.9142      2750
+
+    accuracy                         0.9175     15896
+   macro avg     0.8016    0.8071    0.8041     15896
+weighted avg     0.9190    0.9175    0.9182     15896
+
+[[11070    50   406   169]
+ [   53   152     6    17]
+ [  326     1   864    32]
+ [  197    22    32  2499]]
+[ 425s] đã ghi submission.csv | số dòng mỗi nhãn: [2899   46  333  696]

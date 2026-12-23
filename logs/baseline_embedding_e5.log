@@ -1,0 +1,30 @@
+[    1s] train+dev: (15896, 9) | test: (3974, 9) | embedding: ['intfloat/multilingual-e5-base']
+[   11s] level-1 wc_lr        CV F1-macro 0.7212
+[   11s] level-1 wc_svm       CV F1-macro 0.7252
+[   11s] level-1 ch16_svm     CV F1-macro 0.7243
+[   11s] level-1 vi_svm       CV F1-macro 0.6841
+[   11s] level-1 vi_nblr      CV F1-macro 0.6672
+[  175s] intfloat/multilingual-e5-base: embedding xong (15896, 768)
+[  737s]   svm C=3 (768 chiều): CV F1-macro 0.7353
+[  737s]   svm C=3 (2304 chiều): CV F1-macro 0.7091
+[  737s]   lr C=10 (2304 chiều): CV F1-macro 0.6820
+[  806s] CV không embedding                  0.7718  [0.7686 0.7734 0.7734]  (84 đặc trưng)
+[  885s] CV intfloat/multilingual-e5-base    0.7860  [0.7825 0.7891 0.7866]  (98 đặc trưng)
+
+Chọn: intfloat/multilingual-e5-base | F1-macro CV trung bình 0.7860
+              precision    recall  f1-score   support
+
+           0     0.9400    0.9407    0.9404     11695
+           1     0.6774    0.6447    0.6607       228
+           2     0.6206    0.6460    0.6330      1223
+           3     0.9038    0.8880    0.8958      2750
+
+    accuracy                         0.9047     15896
+   macro avg     0.7854    0.7799    0.7825     15896
+weighted avg     0.9054    0.9047    0.9050     15896
+
+[[11002    44   441   208]
+ [   59   147     4    18]
+ [  397     2   790    34]
+ [  246    24    38  2442]]
+[  907s] đã ghi D:\Learning\Chuyên ngành\DS102 - Học máy thống kê\Đồ án\ML\submission_embed.csv
