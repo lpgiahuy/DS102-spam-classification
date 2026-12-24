@@ -3,6 +3,7 @@ import os
 
 import lightgbm as lgb
 import numpy as np
+import pandas as pd
 from joblib import Parallel, delayed
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
@@ -60,6 +61,14 @@ def decide(probs, class1_weight=CLASS1_WEIGHT):
     scaled = probs.copy()
     scaled[:, 1] *= class1_weight
     return scaled.argmax(1)
+
+
+def write_submission(ids, probs, out_path, class1_weight=CLASS1_WEIGHT):
+    """Convert level-2 probabilities to labels and write the competition CSV."""
+    labels = decide(probs, class1_weight)
+    sub = pd.DataFrame({"ID": ids, "spam_label": labels})
+    sub.to_csv(out_path, index=False)
+    return sub
 
 
 def _fit_predict_fold(X, y, fi, vi, n_seeds, logreg_share, norm_texts, dup_col, return_parts):

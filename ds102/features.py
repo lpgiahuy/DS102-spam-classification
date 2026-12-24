@@ -16,6 +16,7 @@ from .config import N_CLASSES, N_FOLDS
 from .data import normalize_text, stratified_folds
 
 EMOJI = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27bf]")
+RUN4 = re.compile(r"(.)\1{3,}")
 DUP_COL_IDX = 19  # 0-based index of "dup" in meta_features / level2_meta_matrix
 
 BRAND = ["shop", "tiki", "lazada", "shopee", "giao hàng", "đóng gói", "nhân viên", "shipper", "phục vụ", "dịch vụ",
@@ -99,7 +100,7 @@ def padding_features(df):
     f = pd.DataFrame(index=df.index)
     f["max_run"] = longest
     f["max_run_ratio"] = longest / raw.str.len().clip(lower=1)
-    f["n_runs4"] = lower.str.count(r"(.)\1{3,}")
+    f["n_runs4"] = lower.map(lambda s: len(RUN4.findall(s)))
     f["repeat_word_ratio"] = lower.str.split().map(lambda t: 1 - len(set(t)) / max(1, len(t)))
     f["nonalpha_tail"] = lower.map(lambda s: int(bool(re.search(r"([^\W\d_])\1{5,}\W*$", s))))
     return f
@@ -116,8 +117,8 @@ def level2_meta_matrix(df, comment_counts, categories, exclude_self=False):
 def keyword_features(df):
     """Brand/delivery vs product keyword counts using word-boundary regex (6 columns)."""
     norm = df.comment.map(normalize_text)
-    b = np.column_stack([norm.str.count(pat) for pat in BRAND_PATTERNS])
-    p = np.column_stack([norm.str.count(pat) for pat in PROD_PATTERNS])
+    b = np.column_stack([norm.map(lambda s, pat=pat: len(pat.findall(s))) for pat in BRAND_PATTERNS])
+    p = np.column_stack([norm.map(lambda s, pat=pat: len(pat.findall(s))) for pat in PROD_PATTERNS])
     return np.c_[b.sum(1), p.sum(1), (b.sum(1) + 1) / (p.sum(1) + 1), (b > 0).sum(1), (p > 0).sum(1), norm.str.len() == 0]
 
 

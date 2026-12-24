@@ -18,7 +18,6 @@ import warnings
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
 from sklearn.metrics import classification_report, confusion_matrix
 
 ROOT = Path(__file__).resolve().parent
@@ -26,7 +25,7 @@ sys.path.insert(0, str(ROOT))
 from ds102.config import CLASS1_WEIGHT, LGB_SEEDS, LOGREG_SHARE  # noqa: E402
 from ds102.data import f1_macro, load_pool, stratified_folds  # noqa: E402
 from ds102.stacking import (compute_feature_blocks, cross_val_level2, decide, fit_level2,  # noqa: E402
-                            predict_level2, stack_blocks)
+                            predict_level2, stack_blocks, write_submission)
 
 warnings.filterwarnings("ignore")
 sys.stdout.reconfigure(encoding="utf-8")
@@ -62,9 +61,8 @@ def main():
 
     # ---- huấn luyện trên toàn bộ train+dev, dự đoán test
     model = fit_level2(X, y, n_seeds=LGB_SEEDS, logreg_share=LOGREG_SHARE, num_threads=1)
-    labels = decide(predict_level2(model, T), CLASS1_WEIGHT)
-    pd.DataFrame({"ID": test.id, "spam_label": labels}).to_csv(OUT, index=False)
-    log("đã ghi", OUT.name, "| số dòng mỗi nhãn:", np.bincount(labels, minlength=4))
+    sub = write_submission(test.id, predict_level2(model, T), OUT, CLASS1_WEIGHT)
+    log("đã ghi", OUT.name, "| số dòng mỗi nhãn:", np.bincount(sub["spam_label"].values, minlength=4))
 
 
 if __name__ == "__main__":

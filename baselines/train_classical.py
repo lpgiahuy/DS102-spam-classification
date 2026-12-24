@@ -18,7 +18,6 @@ import warnings
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
 from sklearn.metrics import classification_report, confusion_matrix
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,7 +26,7 @@ sys.path.insert(0, str(ROOT))
 from ds102.config import CLASS1_WEIGHT, LGB_SEEDS, LOGREG_SHARE  # noqa: E402
 from ds102.data import f1_macro, load_pool, stratified_folds  # noqa: E402
 from ds102.stacking import (compute_feature_blocks, cross_val_level2, decide, fit_level2,  # noqa: E402
-                            predict_level2, stack_blocks)
+                            predict_level2, stack_blocks, write_submission)
 
 warnings.filterwarnings("ignore")
 sys.stdout.reconfigure(encoding="utf-8")
@@ -66,8 +65,7 @@ def main():
     print("Confusion matrix:\n", confusion_matrix(y, pred))
 
     probs = predict_level2(fit_level2(X_train, y, n_seeds=LGB_SEEDS, logreg_share=LOGREG_SHARE, num_threads=1), X_test)
-    sub = pd.DataFrame({"ID": test.id, "spam_label": decide(probs, CLASS1_WEIGHT)})
-    sub.to_csv(out_path, index=False)
+    sub = write_submission(test.id, probs, out_path, CLASS1_WEIGHT)
     print("\nĐã ghi", out_path.name, sub.spam_label.value_counts(normalize=True).sort_index().round(3).to_dict())
 
 

@@ -21,7 +21,8 @@ from ds102 import config, data, level1  # noqa: E402
 from ds102.features import (DUP_COL_IDX, _label_rates, fold_dup, keyword_features,  # noqa: E402
                             meta_features, padding_features, target_encoding)
 from ds102.neighbors import K_LARGE, K_SMALL, neighbor_features  # noqa: E402
-from ds102.stacking import decide  # noqa: E402
+from ds102.stacking import (compute_feature_blocks, cross_val_level2, decide, fit_level2,  # noqa: E402
+                            stack_blocks, write_submission)
 
 
 def _make_df(comments, product_names=None, categories=None):
@@ -153,19 +154,77 @@ class TestPipelineInvariants(unittest.TestCase):
             with mock.patch.object(data, "DATA_DIR", tmp_path):
                 self.assertEqual(data._find("ds102_train.csv"), exact)
 
-    def test_synthetic_submission_schema(self):
+    def test_stack_blocks_and_dup_col_offset(self):
+        blocks = {
+            "tfidf": np.zeros((4, 20)),
+            "knn": np.zeros((4, 13)),
+            "meta": np.zeros((4, 38)),
+            "prod": np.zeros((4, 13)),
+        }
+        X_full, dup_full = stack_blocks(blocks)
+        self.assertEqual(X_full.shape, (4, 84))
+        self.assertEqual(dup_full, 20 + 13 + DUP_COL_IDX)
+
+        X_no_tfidf, dup_no_tfidf = stack_blocks(blocks, drop=("tfidf",))
+        self.assertEqual(X_no_tfidf.shape, (4, 64))
+        self.assertEqual(dup_no_tfidf, 13 + DUP_COL_IDX)
+
+        X_no_meta, dup_no_meta = stack_blocks(blocks, drop=("meta",))
+        self.assertEqual(X_no_meta.shape, (4, 46))
+        self.assertIsNone(dup_no_meta)
+
+    def test_cross_val_level2_runs_and_recomputes_fold_dup(self):
+        rng = np.random.default_rng(7)
+        y = np.array([i % 4 for i in range(20)])
+        comments = [f"binh luan lap {i % 5}" for i in range(20)]  # duplicates span folds
+        norm_texts = pd.Series([data.normalize_text(c) for c in comments])
+        counts = norm_texts.value_counts()
+
+        X = rng.normal(size=(20, 4 + DUP_COL_IDX + 1))
+        dup_col = 4 + DUP_COL_IDX
+        X[:, dup_col] = (norm_texts.map(counts).fillna(0) - 1).clip(lower=0).to_numpy(dtype=float)
+
+        seen_folds = []
+        orig_fit = __import__("ds102.stacking", fromlist=["fit_level2"]).fit_level2
+        folds = data.stratified_folds(y)
+
+        def spy_fit(X_fi, y_fi, **kwargs):
+            seen_folds.append(X_fi[:, dup_col].copy())
+            return orig_fit(X_fi, y_fi, **kwargs)
+
+        import ds102.stacking as stacking_mod
+        with mock.patch.object(stacking_mod, "LGB_ROUNDS", 5), mock.patch.object(stacking_mod, "fit_level2", side_effect=spy_fit):
+            oof = cross_val_level2(X, y, n_seeds=1, logreg_share=0.2,
+                                   norm_texts=norm_texts, dup_col=dup_col, n_jobs=1)
+            p_lgb, p_lr = cross_val_level2(X, y, n_seeds=1, logreg_share=0.2,
+                                           norm_texts=norm_texts, dup_col=dup_col, n_jobs=1, return_parts=True)
+
+        self.assertEqual(oof.shape, (20, 4))
+        self.assertFalse(np.isnan(oof).any())
+        np.testing.assert_allclose(oof.sum(axis=1), np.ones(20), atol=1e-6)
+        np.testing.assert_allclose(oof, 0.8 * p_lgb + 0.2 * p_lr, atol=1e-12)
+
+        # Verify each fold used ONLY within-fold dup counts (not global counts).
+        for (fi, vi), observed_dup in zip(folds, seen_folds[:len(folds)]):
+            expected_fit_dup, _ = fold_dup(norm_texts, fi, vi)
+            np.testing.assert_array_equal(observed_dup, expected_fit_dup)
+
+    def test_write_submission_end_to_end(self):
         probs = np.array([
             [0.80, 0.05, 0.10, 0.05],
             [0.45, 0.30, 0.15, 0.10],  # label 1 becomes 0.60 > 0.45 after weight 2
             [0.10, 0.05, 0.80, 0.05],
             [0.05, 0.05, 0.10, 0.80],
         ])
-        labels = decide(probs, class1_weight=2.0)
-        sub = pd.DataFrame({"ID": [1, 2, 3, 4], "spam_label": labels})
-        self.assertEqual(list(sub.columns), ["ID", "spam_label"])
-        self.assertEqual(sub["spam_label"].tolist(), [0, 1, 2, 3])
-        self.assertFalse(sub.isna().any().any())
-        self.assertTrue(np.issubdtype(sub["spam_label"].dtype, np.integer))
+        with tempfile.TemporaryDirectory() as tmp:
+            out_path = Path(tmp) / "sub.csv"
+            write_submission([10, 11, 12, 13], probs, out_path, class1_weight=2.0)
+            loaded = pd.read_csv(out_path)
+        self.assertEqual(list(loaded.columns), ["ID", "spam_label"])
+        self.assertEqual(loaded["ID"].tolist(), [10, 11, 12, 13])
+        self.assertEqual(loaded["spam_label"].tolist(), [0, 1, 2, 3])
+        self.assertFalse(loaded.isna().any().any())
+        self.assertTrue(np.issubdtype(loaded["spam_label"].dtype, np.integer))
 
 
 if __name__ == "__main__":

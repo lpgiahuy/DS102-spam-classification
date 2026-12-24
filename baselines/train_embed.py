@@ -28,7 +28,7 @@ from ds102.config import CLASS1_WEIGHT, LGB_SEEDS, LOGREG_SHARE, SEED  # noqa: E
 from ds102.data import f1_macro, load_pool, stratified_folds  # noqa: E402
 from ds102.embeddings import embedding_views  # noqa: E402
 from ds102.stacking import (compute_feature_blocks, cross_val_level2, decide, fit_level2,  # noqa: E402
-                            predict_level2, stack_blocks)
+                            predict_level2, stack_blocks, write_submission)
 
 warnings.filterwarnings("ignore")
 sys.stdout.reconfigure(encoding="utf-8")
@@ -123,7 +123,7 @@ def main():
 
     model = fit_level2(X, y, n_seeds=LGB_SEEDS, logreg_share=LOGREG_SHARE, num_threads=1)
     P = predict_level2(model, np.hstack([T] + [B[m][1] for m in ms]))
-    pd.DataFrame({"ID": test.id, "spam_label": decide(P, CLASS1_WEIGHT)}).to_csv(OUT, index=False)
+    write_submission(test.id, P, OUT, CLASS1_WEIGHT)
     log("đã ghi", OUT.name)
 
 

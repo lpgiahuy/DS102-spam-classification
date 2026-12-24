@@ -5,7 +5,7 @@
 Đầu vào là một review trên sàn thương mại điện tử, đầu ra là một trong 4 nhãn:
 0 no-spam, 1 fake review, 2 review on brand only, 3 non-review. Độ đo: **F1-macro**.
 
-**Kết quả bản cuối: F1-macro CV 5-fold không rò rỉ `0.8066` (bản nộp Kaggle trước đợt sửa lỗi đạt public leaderboard `0.80558`).**
+**Kết quả bản cuối: F1-macro CV 5-fold out-of-fold dùng chung (`seed=42`) `0.8066` (bản nộp Kaggle trước đợt sửa lỗi đạt public leaderboard `0.80558`).**
 
 **Báo cáo:** [`bao_cao_pdf/BaoCao_DS102.pdf`](bao_cao_pdf/BaoCao_DS102.pdf) *(mã nguồn LaTeX trong `report/` đã được cập nhật theo kết quả mới sau audit; biên dịch lại PDF trên Overleaf để đồng bộ).*
 
@@ -48,7 +48,7 @@ Stacking hai tầng:
 | 2 | LightGBM (5 seed, `bagging_freq=1`, `deterministic=True`) trộn 20% Logistic Regression, trọng số lớp căn bậc hai |
 | Quyết định | Nhân xác suất nhãn 1 với 2 rồi lấy argmax, vì nhãn 1 chỉ chiếm 1,4% |
 
-Mọi mô hình tầng 1, `target_encoding`, `dup` (đếm riêng trong từng fold huấn luyện) và tầng 2 đều dùng **cùng một cách chia 5-fold phân tầng (`seed=42`)**, không rò rỉ nhãn giữa các tầng.
+Mọi mô hình tầng 1, `target_encoding`, `dup` (đếm riêng trong từng fold huấn luyện) và tầng 2 đều dùng **cùng một cách chia 5-fold phân tầng (`seed=42`)**. Cách này bảo đảm mỗi dòng không thấy nhãn của chính nó ở tầng 1; tuy nhiên vẫn còn rò rỉ gián tiếp qua đặc trưng tầng 1 do không dùng nested CV (tốn kém cho 50 checkpoint transformer).
 
 ## 3. Kết quả
 
@@ -59,8 +59,8 @@ Mọi mô hình tầng 1, `target_encoding`, `dup` (đếm riêng trong từng f
 | + embedding cố định `multilingual-e5-base` và `bge-m3`, không fine-tune (`baselines/train_embed.py`) | 0.789** | 0.78160 |
 | **+ PhoBERT/ViSoBERT fine-tune, bỏ embedding cố định (`train.py`, 104 đặc trưng)** | **0.8066** | **0.80558** |
 
-\* Cột Public giữ nguyên điểm bảng xếp hạng Kaggle của bản đã nộp trước khi sửa rò rỉ CV và lỗi đặc trưng (`has_url`, `dup`, `keyword_features`, `nonalpha_tail`).  
-\** Mốc `e5-base + bge-m3` được lưu từ lần chạy GPU Kaggle theo giao thức CV cũ (3 cách chia). `logs/baseline_embedding_e5.log` là bản chạy chỉ với `e5-base` (CV cũ `0.7860`).
+\* Cột Public giữ nguyên điểm bảng xếp hạng Kaggle của bản đã nộp trước khi đồng bộ cách chia CV và sửa lỗi đặc trưng (`has_url`, `dup`, `keyword_features`, `nonalpha_tail`).  
+\** Mốc `e5-base + bge-m3` được lưu từ lần chạy GPU Kaggle theo giao thức CV cũ (3 cách chia) và **chưa được chạy lại** với giao thức mới (mục `#8` còn phần log này). `logs/baseline_embedding_e5.log` là bản chạy chỉ với `e5-base` (CV cũ `0.7860`).
 
 F1 từng nhãn của bản cuối (`logs/train.log`): `0.9482 / 0.6814 / 0.6825 / 0.9144` (từng fold: `[0.8039, 0.8089, 0.8210, 0.8103, 0.7885]`).
 

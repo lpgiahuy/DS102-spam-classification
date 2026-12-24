@@ -4,6 +4,7 @@ Dùng cùng một cách chia 5-fold (seed=42) và cùng cấu hình với train.
 đếm `dup` trong từng fold); chỉ dùng train+dev, không đọc nhãn hay thống kê từ test.
 Chạy: python ablation.py
 """
+import sys
 import time
 import warnings
 
@@ -15,6 +16,7 @@ from ds102.data import f1_macro, load_pool, stratified_folds
 from ds102.stacking import compute_feature_blocks, cross_val_level2, decide, stack_blocks
 
 warnings.filterwarnings("ignore")
+sys.stdout.reconfigure(encoding="utf-8")
 T0 = time.time()
 
 
