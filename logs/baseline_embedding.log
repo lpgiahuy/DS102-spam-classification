@@ -1,0 +1,36 @@
+[    1s] train+dev: (15896, 9) | test: (3974, 9) | embedding: ['intfloat/multilingual-e5-base', 'BAAI/bge-m3']
+[   12s] level-1 wc_lr        CV F1-macro 0.7211
+[   12s] level-1 wc_svm       CV F1-macro 0.7252
+[   12s] level-1 ch16_svm     CV F1-macro 0.7243
+[   12s] level-1 vi_svm       CV F1-macro 0.6841
+[   12s] level-1 vi_nblr      CV F1-macro 0.6677
+[  163s] intfloat/multilingual-e5-base: embedding xong (15896, 768)
+[  700s]   svm C=3 (768 chiều): CV F1-macro 0.7351
+[  700s]   svm C=3 (2304 chiều): CV F1-macro 0.7092
+[  700s]   lr C=10 (2304 chiều): CV F1-macro 0.6823
+[  787s] BAAI/bge-m3: embedding xong (15896, 1024)
+[ 1548s]   svm C=3 (1024 chiều): CV F1-macro 0.7422
+[ 1548s]   svm C=3 (3072 chiều): CV F1-macro 0.6963
+[ 1548s]   lr C=10 (3072 chiều): CV F1-macro 0.6794
+[ 1611s] CV không embedding                  0.7669  [0.7619 0.7626 0.7811 0.7613 0.7678]  (84 đặc trưng)
+[ 1682s] CV intfloat/multilingual-e5-base    0.7832  [0.7769 0.7715 0.7904 0.7885 0.7894]  (98 đặc trưng)
+[ 1753s] CV BAAI/bge-m3                      0.7871  [0.7901 0.7913 0.7947 0.775  0.7837]  (98 đặc trưng)
+[ 1835s] CV tất cả embedding                 0.7871  [0.7934 0.7766 0.8028 0.774  0.7903]  (112 đặc trưng)
+
+Chọn: BAAI/bge-m3 | F1-macro CV (5-fold, seed=42) 0.7871
+              precision    recall  f1-score   support
+
+           0     0.9410    0.9400    0.9405     11695
+           1     0.6741    0.6623    0.6681       228
+           2     0.6239    0.6607    0.6418      1223
+           3     0.9072    0.8891    0.8981      2750
+
+    accuracy                         0.9057     15896
+   macro avg     0.7866    0.7880    0.7871     15896
+weighted avg     0.9070    0.9057    0.9063     15896
+
+[[10993    52   450   200]
+ [   57   151     2    18]
+ [  383     0   808    32]
+ [  249    21    35  2445]]
+[ 1912s] đã ghi submission_embed.csv

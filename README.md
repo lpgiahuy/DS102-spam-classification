@@ -7,7 +7,7 @@
 
 **Kết quả bản cuối: F1-macro CV 5-fold out-of-fold dùng chung (`seed=42`) `0.8066` (bản nộp Kaggle trước đợt sửa lỗi đạt public leaderboard `0.80558`).**
 
-**Báo cáo:** [`bao_cao_pdf/BaoCao_DS102.pdf`](bao_cao_pdf/BaoCao_DS102.pdf) *(mã nguồn LaTeX trong `report/` đã được cập nhật theo kết quả mới sau audit; biên dịch lại PDF trên Overleaf để đồng bộ).*
+**Báo cáo:** [`bao_cao_pdf/BaoCao_DS102.pdf`](bao_cao_pdf/BaoCao_DS102.pdf)
 
 ## 1. Chạy lại
 
@@ -56,11 +56,11 @@ Mọi mô hình tầng 1, `target_encoding`, `dup` (đếm riêng trong từng f
 |---|---|---|
 | ML cổ điển (`baselines/train_classical.py --no-product-features`, 71 đặc trưng) | 0.7641 | 0.77647 |
 | + 13 đặc trưng liên hệ với sản phẩm (`baselines/train_classical.py`, 84 đặc trưng) | 0.7677 | 0.77556 |
-| + embedding cố định `multilingual-e5-base` và `bge-m3`, không fine-tune (`baselines/train_embed.py`) | 0.789** | 0.78160 |
+| + embedding cố định `multilingual-e5-base` và `bge-m3`, không fine-tune (`baselines/train_embed.py`) | 0.7871** | 0.78160 |
 | **+ PhoBERT/ViSoBERT fine-tune, bỏ embedding cố định (`train.py`, 104 đặc trưng)** | **0.8066** | **0.80558** |
 
 \* Cột Public giữ nguyên điểm bảng xếp hạng Kaggle của bản đã nộp trước khi đồng bộ cách chia CV và sửa lỗi đặc trưng (`has_url`, `dup`, `keyword_features`, `nonalpha_tail`).  
-\** Mốc `e5-base + bge-m3` được lưu từ lần chạy GPU Kaggle theo giao thức CV cũ (3 cách chia) và **chưa được chạy lại** với giao thức mới (mục `#8` còn phần log này). `logs/baseline_embedding_e5.log` là bản chạy chỉ với `e5-base` (CV cũ `0.7860`).
+\** Kết quả lưu tại `logs/baseline_embedding.log` theo giao thức 5-fold dùng chung (`seed=42`): riêng `e5-base` đạt `0.7832`; cả `bge-m3` (được chọn) lẫn `e5-base + bge-m3` đều đạt `0.7871`.
 
 F1 từng nhãn của bản cuối (`logs/train.log`): `0.9482 / 0.6814 / 0.6825 / 0.9144` (từng fold: `[0.8039, 0.8089, 0.8210, 0.8103, 0.7885]`).
 
@@ -101,5 +101,5 @@ artifacts/                   cách chia fold và dự đoán của transformer
 submissions/                 file đã nộp Kaggle trước đợt sửa lỗi: ml1, ml2 và bản cuối
 bao_cao_pdf/                 báo cáo PDF
 report/                      mã nguồn LaTeX, BibTeX, script sinh bảng/hình (make_report_artifacts.py) và figures/
-logs/                        kết quả chạy (train, ablation, baseline_ml1, baseline_ml, baseline_embedding_e5, report_artifacts)
+logs/                        kết quả chạy (train, ablation, baseline_ml1, baseline_ml, baseline_embedding, report_artifacts)
 ```
