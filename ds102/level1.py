@@ -11,7 +11,8 @@ from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.svm import LinearSVC
 
-from .config import CACHE_DIR, N_CLASSES, SEED
+from . import config
+from .config import N_CLASSES, SEED
 from .data import normalize_text, stratified_folds
 
 
@@ -69,19 +70,17 @@ MODELS = {
     "ch16_svm": ("text", _char_tfidf, lambda: _svm(0.3)),
     "vi_svm": ("tokens", _token_tfidf, lambda: _svm(0.5)),
     "vi_nblr": ("tokens", _token_binary, lambda: NBLR(C=4)),
-    "ctx_svm": ("context", _word_char_tfidf, lambda: _svm(0.5)),  # tried in exp4, not used (D4)
 }
 
 
 def text_views(df):
-    """The three inputs the level-1 models read: normalised text, pyvi word tokens, text + product name."""
+    """The two inputs the level-1 models read: normalised text and pyvi word tokens."""
     from pyvi import ViTokenizer
 
     text = df.comment.map(normalize_text)
     return pd.DataFrame({
         "text": text.values,
         "tokens": text.map(ViTokenizer.tokenize).values,
-        "context": (text + " ||| " + df.product_name.map(normalize_text)).values,
     })
 
 
@@ -95,21 +94,14 @@ def vectorize(vectorizers, fit_texts, *apply_texts):
     return X_fit, [sp.hstack([v.transform(t) for v in vectorizers]).tocsr() for t in apply_texts]
 
 
-def fit_model(name, views, y):
-    """Fit one level-1 model on all rows; returns (vectorizers, classifier) for deployment."""
-    column, make_vectorizers, make_classifier = MODELS[name]
-    vectorizers = make_vectorizers()
-    X, _ = vectorize(vectorizers, views[column])
-    return vectorizers, make_classifier().fit(X, y)
-
-
-def out_of_fold(name, views, y, apply_views, cache_tag):
+def out_of_fold(name, views, y, apply_views, cache_tag, use_cache=True):
     """5-fold OOF scores on `views` and full-fit scores on each frame in `apply_views`.
 
-    Results are cached in cache/<cache_tag>_<name>.pkl because each model takes up to a minute.
+    Results are cached in cache/<cache_tag>_<sizes>_<name>.pkl when `use_cache=True`.
     """
-    cache_file = CACHE_DIR / f"{cache_tag}_{name}.pkl"
-    if cache_file.exists():
+    sizes = "_".join(str(len(v)) for v in (views, *apply_views))
+    cache_file = config.CACHE_DIR / f"{cache_tag}_{sizes}_{name}.pkl"
+    if use_cache and cache_file.exists():
         with open(cache_file, "rb") as fh:
             return pickle.load(fh)
 
@@ -124,7 +116,8 @@ def out_of_fold(name, views, y, apply_views, cache_tag):
     model = make_classifier().fit(X_all, y)
     result = (oof, [score(model, X) for X in X_apply])
 
-    CACHE_DIR.mkdir(exist_ok=True)
-    with open(cache_file, "wb") as fh:
-        pickle.dump(result, fh)
+    if use_cache:
+        config.CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        with open(cache_file, "wb") as fh:
+            pickle.dump(result, fh)
     return result

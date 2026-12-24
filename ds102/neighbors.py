@@ -1,4 +1,4 @@
-"""Nearest-neighbour label features (k-NN, lecture chapter on instance-based learning).
+"""Nearest-neighbour label features (k-NN, instance-based learning).
 
 Fake reviews are often near-copies of a few templates, so the labels of the most similar labelled comments are a
 useful level-1 signal. Similarity is the cosine between char_wb 2-5 TF-IDF vectors of the normalised comment.
@@ -28,12 +28,19 @@ def neighbor_features(queries, references, y_ref, chunk=2000):
     out = []
     for start in range(0, queries.shape[0], chunk):
         sims = (queries[start:start + chunk] @ references.T).toarray()
-        top = np.argsort(-sims, axis=1)[:, :K_LARGE]  # nearest first
+        k_max = min(K_LARGE, sims.shape[1])
+        if sims.shape[1] > k_max:
+            part = np.argpartition(-sims, k_max - 1, axis=1)[:, :k_max]
+            part_sims = np.take_along_axis(sims, part, 1)
+            order = np.argsort(-part_sims, axis=1)
+            top = np.take_along_axis(part, order, 1)
+        else:
+            top = np.argsort(-sims, axis=1)[:, :k_max]
         top_sims = np.take_along_axis(sims, top, 1)
         top_labels = y_ref[top]
         weights = top_sims + 1e-6
         blocks = []
-        for k in (K_SMALL, K_LARGE):
+        for k in (min(K_SMALL, k_max), k_max):
             w, lab = weights[:, :k], top_labels[:, :k]
             blocks.append(np.stack([(w * (lab == c)).sum(1) for c in range(N_CLASSES)], 1) / w.sum(1, keepdims=True))
         blocks.append(np.stack([np.where(top_labels == c, top_sims, 0).max(1) for c in range(N_CLASSES)], 1))

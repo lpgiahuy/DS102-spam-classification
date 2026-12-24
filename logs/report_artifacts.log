@@ -1,0 +1,45 @@
+=== BẢNG 1 (XÁC MINH VÍ DỤ) ===
+  nhãn 0: OK (1 dòng)
+  nhãn 1: OK (1 dòng)
+  nhãn 2: OK (1 dòng)
+  nhãn 3: OK (1 dòng)
+
+=== BẢNG 2 (EDA TRÊN TRAIN+DEV) ===
+  Độ dài trung vị (ký tự)      |       92 |      223 |       83 |       94
+  Chép mô tả (40 ký tự đầu)    |    0,04% |   10,53% |    0,00% |    0,36%
+  Bị lặp lại                   |    0,52% |    7,02% |    0,82% |    4,29%
+  Số đã bán (trung vị)         |    2.728 |   22.300 |    3.800 |   21.800
+  Nói về cửa hàng nhiều hơn    |    30,8% |    24,1% |    62,3% |    11,2%
+  Chữ cái lặp liền từ 6 lần    |     0,7% |     0,9% |     1,1% |    16,4%
+
+=== BẢNG C1 (TRANSFORMER THEO SEED) ===
+  phobert        | seed 42: 0.7722 | seed 1: 0.7703 | avg: 0.7777
+  phobert_ctx    | seed 42: 0.7828 | seed 1: 0.7821 | avg: 0.7858
+  visobert       | seed 42: 0.7471 | seed 1: 0.7496 | avg: 0.7503
+  visobert_ctx   | seed 42: 0.7455 | seed 1: 0.7419 | avg: 0.7500
+  phobert_desc   | seed 42: 0.7869 | seed 1: 0.7874 | avg: 0.7942
+
+=== PHÂN TÍCH LỖI ===
+  'chất lượng sản phẩm tuyệt vời': 134 bình luận, theo nhãn = [77, 48, 0, 9]
+  bình luận ngắn (<40 ký tự) chỉ có từ khoá shop/giao hàng: 215 dòng, theo nhãn = [125, 0, 82, 8]
+
+=== VẼ HÌNH PDF ===
+  đã ghi report\figures\label_distribution.pdf
+  F1-macro CV (5-fold, seed=42): 0.8066  (từng fold: [0.8039 0.8089 0.821  0.8103 0.7885])
+  F1 từng lớp: [0.9482 0.6814 0.6825 0.9144]
+              precision    recall  f1-score   support
+
+           0     0.9501    0.9462    0.9482     11695
+           1     0.6875    0.6754    0.6814       228
+           2     0.6600    0.7065    0.6825      1223
+           3     0.9201    0.9087    0.9144      2750
+
+    accuracy                         0.9174     15896
+   macro avg     0.8044    0.8092    0.8066     15896
+weighted avg     0.9188    0.9174    0.9180     15896
+
+[[11066    48   411   170]
+ [   52   154     6    16]
+ [  327     1   864    31]
+ [  202    21    28  2499]]
+  đã ghi report\figures\per_class_and_confusion.pdf
