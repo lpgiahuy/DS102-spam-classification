@@ -11,27 +11,24 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T5]{fontenc}
 
-%%%% Standard Packages (giữ nguyên theo template)
+%%%% Standard Packages (chỉ giữ gói đang dùng)
 \usepackage{graphicx}%
-\usepackage{multirow}%
 \usepackage{amsmath,amssymb,amsfonts}%
-\usepackage{amsthm}%
-\usepackage{mathrsfs}%
 \usepackage[title]{appendix}%
 \usepackage{xcolor}%
-\usepackage{textcomp}%
-\usepackage{manyfoot}%
 \usepackage{booktabs}%
 \usepackage{algorithm}%
 \usepackage{algorithmicx}%
 \usepackage{algpseudocode}%
-\usepackage{listings}%
+\usepackage{placeins}%
 
 %%%% Gói bổ sung: vẽ sơ đồ kiến trúc
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta}
 
-%%%% Tên tiếng Việt cho hình, bảng, thuật toán
+%%%% Tên tiếng Việt cho nhãn, hình, bảng, thuật toán
+\ifdefined\abstractname\renewcommand{\abstractname}{Tóm tắt}\fi
+\ifdefined\keywordname\renewcommand{\keywordname}{Từ khóa}\fi
 \AtBeginDocument{%
   \def\figurename{Hình}%
   \def\tablename{Bảng}%
@@ -45,6 +42,9 @@
 \floatname{algorithm}{Thuật toán}
 \algrenewcommand\algorithmicrequire{\textbf{Đầu vào:}}
 \algrenewcommand\algorithmicensure{\textbf{Đầu ra:}}
+\algrenewcommand\algorithmicfor{\textbf{với}}
+\algrenewcommand\algorithmicdo{\textbf{làm}}
+\algrenewcommand\algorithmicend{\textbf{kết thúc}}
 
 \graphicspath{{./}{figures/}}% tìm ảnh cạnh main.tex hoặc trong figures/
 
@@ -58,7 +58,7 @@
 \setlength{\evensidemargin}{\oddsidemargin}
 
 \begin{document}
-% Moi lien ket (trich dan, hinh, bang, email, URL) deu mau den
+% Mọi liên kết (trích dẫn, hình, bảng, email, URL) đều màu đen
 \colorlet{blue}{black}
 \ifdefined\hypersetup\hypersetup{allcolors=black}\fi
 
@@ -74,7 +74,7 @@
 
 \affil[2]{\orgname{Đại học Quốc gia Thành phố Hồ Chí Minh}, \orgaddress{\city{TP. Hồ Chí Minh}, \country{Việt Nam}}}
 
-\abstract{Đánh giá rác làm sai lệch thông tin mà người mua dựa vào trên các sàn thương mại điện tử. Đồ án này phân loại bình luận sản phẩm tiếng Việt thành bốn lớp: không rác, đánh giá giả, chỉ đánh giá thương hiệu và không phải đánh giá. Dữ liệu mất cân bằng mạnh, lớp đánh giá giả chỉ chiếm 1{,}4\%, trong khi độ đo F1-macro coi bốn lớp quan trọng như nhau. Chúng tôi xây dựng mô hình stacking hai tầng. Tầng 1 gồm Logistic Regression, SVM và NB-SVM trên TF-IDF, đặc trưng k láng giềng gần nhất, đặc trưng thủ công, và xác suất của PhoBERT, ViSoBERT đã tinh chỉnh. Tầng 2 dùng LightGBM kết hợp Logistic Regression. Mô hình đạt F1-macro 0{,}808 khi kiểm định chéo và 0{,}806 trên tập kiểm tra, so với 0{,}725 của mô hình TF-IDF đơn lẻ tốt nhất và 0{,}794 của transformer đơn lẻ tốt nhất khi kiểm định chéo. Tập kiểm tra chỉ được dùng để dự đoán, không dùng để tạo đặc trưng.}
+\abstract{Đánh giá rác làm sai lệch thông tin mà người mua dựa vào trên các sàn thương mại điện tử. Đồ án này phân loại bình luận sản phẩm tiếng Việt thành bốn lớp: không rác, đánh giá giả, chỉ đánh giá thương hiệu và không phải đánh giá. Dữ liệu mất cân bằng mạnh, lớp đánh giá giả chỉ chiếm 1{,}4\%, trong khi độ đo F1-macro coi bốn lớp quan trọng như nhau. Chúng tôi xây dựng mô hình stacking hai tầng. Tầng 1 gồm Logistic Regression, SVM và NB-SVM trên TF-IDF, đặc trưng k láng giềng gần nhất, đặc trưng thủ công, và xác suất của PhoBERT, ViSoBERT đã tinh chỉnh. Tầng 2 dùng LightGBM kết hợp Logistic Regression. Trên kiểm định chéo 5 fold out-of-fold dùng chung một cách chia (\texttt{seed=42}), mô hình đạt F1-macro 0{,}807 (bản nộp Kaggle trước khi sửa lỗi đạt 0{,}806 trên bảng xếp hạng public), so với 0{,}725 của mô hình TF-IDF đơn lẻ tốt nhất và 0{,}794 của transformer đơn lẻ tốt nhất. Tập kiểm tra chỉ được dùng để dự đoán, không dùng để tạo đặc trưng.}
 
 \keywords{Phát hiện đánh giá rác, Stacking, SVM, LightGBM, PhoBERT, Dữ liệu mất cân bằng}
 
@@ -90,7 +90,7 @@ Bài toán có ba khó khăn: lớp đánh giá giả rất hiếm nhưng chiế
 %% ============================================================
 \section{Công trình liên quan}\label{sec:related}
 
-Phát hiện ý kiến rác được Jindal và Liu~\cite{jindal2008opinion} đặt nền móng; Ott và cộng sự~\cite{ott2011deceptive} dùng n-gram với SVM để nhận diện đánh giá lừa dối. Với tiếng Việt, Van Dinh và cộng sự~\cite{vandinh2022vispam} công bố bộ dữ liệu ViSpamReviews với bốn nhãn như trong đồ án này, và công trình tiếp theo~\cite{vandinh2024metadata} bổ sung thông tin sản phẩm vào mô hình.
+Phát hiện ý kiến rác được Jindal và Liu~\cite{jindal2008opinion} đặt nền móng; Ott và cộng sự~\cite{ott2011deceptive} dùng n-gram với SVM để nhận diện đánh giá lừa dối. Với tiếng Việt, Dinh và cộng sự~\cite{vandinh2022vispam} công bố bộ dữ liệu ViSpamReviews với bốn nhãn như trong đồ án này, và công trình tiếp theo~\cite{vandinh2024metadata} bổ sung thông tin sản phẩm vào mô hình.
 
 PhoBERT~\cite{nguyen2020phobert} được huấn luyện trước trên văn bản tiếng Việt đã tách từ, ViSoBERT~\cite{nguyen2023visobert} trên văn bản mạng xã hội. Stacking~\cite{wolpert1992stacked} là kỹ thuật ensemble dùng đầu ra của các mô hình cơ sở làm đầu vào cho một mô hình kết hợp. LightGBM~\cite{ke2017lightgbm} là một cài đặt của gradient boosting~\cite{friedman2001greedy}.
 
@@ -109,7 +109,7 @@ với $P_c$ và $R_c$ là precision và recall của lớp $c$.
 
 Hình~\ref{fig:arch} tóm tắt kiến trúc. Tầng 1 và các đặc trưng thủ công tạo ra 104 cột cho mỗi bình luận; tầng 2 học trên 104 cột này. Dự đoán tầng 1 trên tập huấn luyện được tính ngoài fold, tức mỗi mẫu được dự đoán bởi mô hình chưa học mẫu đó (Phụ lục~\ref{secA1}).
 
-\begin{figure}[h]
+\begin{figure}[htbp]
 \centering
 \resizebox{0.92\linewidth}{!}{%
 \begin{tikzpicture}[
@@ -137,7 +137,7 @@ Hình~\ref{fig:arch} tóm tắt kiến trúc. Tầng 1 và các đặc trưng th
 \caption{Kiến trúc stacking hai tầng. SP: sản phẩm; LR: Logistic Regression}\label{fig:arch}
 \end{figure}
 
-Với tập kiểm tra, các mô hình TF-IDF và k-NN được học lại trên toàn bộ dữ liệu có nhãn, còn xác suất của transformer là trung bình của năm mô hình ứng với năm fold.
+Với tập kiểm tra, các mô hình TF-IDF được học lại trên toàn bộ dữ liệu có nhãn (train và dev), k-NN tra cứu trên toàn bộ bình luận train và dev, còn xác suất của mỗi transformer là trung bình của 10 mô hình (5 fold $\times$ 2 seed, tổng 50 checkpoint cho 5 cấu hình).
 
 \subsection{Tầng 1 và đặc trưng thủ công}\label{subsec:level1}
 
@@ -145,11 +145,11 @@ Với tập kiểm tra, các mô hình TF-IDF và k-NN được học lại trê
 
 \textbf{Mô hình tuyến tính trên TF-IDF.} Năm mô hình gồm Logistic Regression, SVM tuyến tính và NB-SVM~\cite{wang2012baselines}, đọc n-gram từ, n-gram ký tự hoặc n-gram từ đã tách (Phụ lục~\ref{secA1}). Tất cả dùng trọng số lớp cân bằng.
 
-\textbf{k láng giềng gần nhất.} Nhiều đánh giá giả là bản gần như sao chép của vài câu mẫu. Với mỗi bình luận, chúng tôi tìm 20 bình luận có nhãn gần nhất theo độ tương đồng cosine trên TF-IDF ký tự, rồi lấy 13 đặc trưng: tỉ lệ từng nhãn trong 5 và 20 láng giềng, độ tương đồng lớn nhất tới từng nhãn và độ tương đồng lớn nhất nói chung.
+\textbf{k láng giềng gần nhất.} Nhiều đánh giá giả là bản gần như sao chép của vài câu mẫu. Với mỗi bình luận, chúng tôi tìm 20 bình luận có nhãn gần nhất trong tập huấn luyện theo độ tương đồng cosine trên TF-IDF ký tự (vectorizer chỉ fit không nhãn trên train và dev), rồi lấy 13 đặc trưng: tỉ lệ từng nhãn trong 5 và 20 láng giềng, độ tương đồng lớn nhất tới từng nhãn và độ tương đồng lớn nhất nói chung.
 
 \textbf{Transformer đã tinh chỉnh.} Ở phần học sâu, chúng tôi tinh chỉnh PhoBERT-base-v2~\cite{nguyen2020phobert} và ViSoBERT~\cite{nguyen2023visobert} trên cùng năm fold. Cả hai có một bản chỉ đọc bình luận và một bản đọc thêm tên sản phẩm; PhoBERT có thêm bản đọc mô tả sản phẩm. Hàm mất mát là entropy chéo có trọng số lớp $w_c=\sqrt{n_{\max}/n_c}$, với $n_c$ là số mẫu của lớp $c$ và $n_{\max}$ là số mẫu của lớp đông nhất. Mỗi mô hình lấy trung bình xác suất của hai seed, vì kết quả tinh chỉnh thay đổi theo seed~\cite{dodge2020finetuning}.
 
-\textbf{Đặc trưng thủ công.} \textbf{38 đặc trưng cơ bản} gồm số sao, số đã bán, số lượt đánh giá, danh mục; độ dài, emoji, chữ hoa, dấu câu, ký tự và từ lặp; tỉ lệ từ trùng với tên và mô tả sản phẩm; số lần bình luận bị lặp lại, chỉ đếm trên train và dev. \textbf{13 đặc trưng liên hệ với sản phẩm} gồm cosine TF-IDF giữa bình luận và tên, mô tả sản phẩm (2 cột); từ khoá về cửa hàng so với sản phẩm (6 cột); tỉ lệ nhãn theo sản phẩm, tính ngoài fold (5 cột).
+\textbf{Đặc trưng thủ công.} \textbf{38 đặc trưng cơ bản} gồm số sao, số đã bán, số lượt đánh giá, danh mục; độ dài, emoji, chữ hoa, dấu câu, URL, ký tự và từ lặp (bao gồm chữ cái Unicode không phân biệt hoa thường lặp liền từ 6 lần cuối câu); tỉ lệ từ trùng với tên và mô tả sản phẩm; số bản sao \emph{khác} của cùng bình luận (đếm riêng trong từng fold huấn luyện khi CV và trên train và dev khi dự đoán test). \textbf{13 đặc trưng liên hệ với sản phẩm} gồm cosine TF-IDF giữa bình luận và tên, mô tả sản phẩm (2 cột); số từ khoá về cửa hàng so với sản phẩm khớp theo ranh giới từ (6 cột); tỉ lệ nhãn theo tên sản phẩm, tính ngoài fold trên cùng cách chia 5 fold (5 cột).
 
 \subsection{Tầng 2 và quy tắc quyết định}\label{subsec:level2}
 
@@ -157,6 +157,7 @@ Tầng 2 gồm LightGBM~\cite{ke2017lightgbm} (trung bình 5 seed) và Logistic 
 \begin{equation}
 \hat y=\arg\max_{c}\;\omega_c\,p_c,\qquad \omega_1=2,\;\omega_0=\omega_2=\omega_3=1.\label{eq:decide}
 \end{equation}
+
 %% ============================================================
 \section{Thực nghiệm}\label{sec:exp}
 
@@ -164,13 +165,13 @@ Tầng 2 gồm LightGBM~\cite{ke2017lightgbm} (trung bình 5 seed) và Logistic 
 
 Tập train, dev và test có 14.306, 1.590 và 3.974 mẫu. Train và dev được gộp thành 15.896 mẫu có nhãn. Dữ liệu mất cân bằng mạnh, lớp 1 chỉ chiếm 1{,}4\% (Hình~\ref{fig:labels}). Bảng~\ref{tab:examples} nêu một ví dụ cho mỗi nhãn.
 
-\begin{figure}[h]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.68\textwidth]{label_distribution.pdf}
 \caption{Phân bố nhãn trên train và dev (15.896 mẫu)}\label{fig:labels}
 \end{figure}
 
-\begin{table}[h]
+\begin{table}[htbp]
 \caption{Ví dụ bình luận của từng nhãn, trích từ dữ liệu có nhãn}\label{tab:examples}%
 \begin{tabular}{@{}ll@{}}
 \toprule
@@ -189,7 +190,7 @@ Nhãn & Bình luận\\
 
 Bảng~\ref{tab:eda} nêu các tín hiệu phân biệt nhãn tìm được trên train và dev, kèm đặc trưng dùng để bắt từng tín hiệu.
 
-\begin{table}[h]
+\begin{table}[htbp]
 \caption{Tín hiệu theo nhãn trên train và dev, và đặc trưng tương ứng trong mô hình}\label{tab:eda}%
 \begin{tabular}{@{}lrrrrl@{}}
 \toprule
@@ -197,9 +198,9 @@ Tín hiệu & Nhãn 0 & Nhãn 1 & Nhãn 2 & Nhãn 3 & Đặc trưng\\
 \midrule
 Độ dài trung vị (ký tự) & 92 & 223 & 83 & 94 & độ dài\\
 Chép mô tả (40 ký tự đầu) & 0{,}04\% & 10{,}53\% & 0{,}00\% & 0{,}36\% & trùng mô tả, cosine\\
-Bị lặp lại & 0{,}52\% & 7{,}02\% & 0{,}82\% & 4{,}29\% & số lần lặp, k-NN\\
+Bị lặp lại & 0{,}52\% & 7{,}02\% & 0{,}82\% & 4{,}29\% & số bản sao khác, k-NN\\
 Số đã bán (trung vị) & 2.728 & 22.300 & 3.800 & 21.800 & số đã bán\\
-Nói về cửa hàng nhiều hơn & 30{,}8\% & 23{,}7\% & 62{,}8\% & 11{,}8\% & đếm từ khoá\\
+Nói về cửa hàng nhiều hơn & 30{,}8\% & 24{,}1\% & 62{,}3\% & 11{,}2\% & đếm từ khoá\\
 Chữ cái lặp liền từ 6 lần & 0{,}7\% & 0{,}9\% & 1{,}1\% & 16{,}4\% & chuỗi ký tự lặp\\
 \botrule
 \end{tabular}
@@ -210,56 +211,57 @@ Chữ cái lặp liền từ 6 lần & 0{,}7\% & 0{,}9\% & 1{,}1\% & 16{,}4\% & 
 
 \subsection{Thiết lập thực nghiệm}\label{subsec:setup}
 
-\textbf{Giao thức đánh giá.} Độ đo là F1-macro theo phương trình~\eqref{eq:f1}. Mọi mô hình tầng 1 dùng chung một cách chia 5 fold phân tầng. Tầng 2 được đánh giá bằng kiểm định chéo 5 fold lặp lại trên ba cách chia khác nhau, dùng 3 seed LightGBM; kết quả là trung bình của ba lần, siêu tham số ở Phụ lục~\ref{secA4}. Cấu hình được chọn theo chính kiểm định chéo này nên kết quả CV có thể hơi lạc quan~\cite{cawley2010overfitting}. Điểm trên tập test được chấm qua bảng xếp hạng của cuộc thi trên Kaggle.
+\textbf{Giao thức đánh giá.} Độ đo là F1-macro theo phương trình~\eqref{eq:f1}. Mọi mô hình tầng 1 (TF-IDF, k-NN, 5 transformer), mã hoá tỉ lệ nhãn theo sản phẩm, bộ đếm bản sao khác và mô hình tầng 2 dùng chung đúng một cách chia 5 fold phân tầng (\texttt{seed=42}). Cách làm này bảo đảm mỗi dòng không thấy nhãn của chính nó ở tầng 1, nhưng vẫn còn rò rỉ gián tiếp qua các mô hình tầng 1 vì không dùng kiểm định chéo lồng nhau (nested CV, quá tốn kém cho 50 checkpoint transformer). Tầng 2 dùng 5 seed LightGBM chạy cố định (\texttt{deterministic=True}, \texttt{num\_threads=1}); siêu tham số ở Phụ lục~\ref{secA2}. Cấu hình mô hình được chọn qua kiểm định chéo trước đó nên kết quả CV vẫn có thể hơi lạc quan~\cite{cawley2010overfitting}. Cột điểm trên tập kiểm tra trong Bảng~\ref{tab:main} giữ nguyên kết quả bảng xếp hạng Kaggle public của bản đã nộp trước đợt sửa lỗi sau audit.
 
-\textbf{Cách dùng tập kiểm tra.} Tập test chỉ được dùng để dự đoán. TF-IDF, k-NN, số lần bình luận lặp lại, tỉ lệ nhãn theo sản phẩm và mọi mô hình đều chỉ học từ train và dev. Nhóm từng thử đếm bình luận trùng trên cả tập test và tự gán nhãn cho tập test để học thêm; cả hai cách đã được bỏ và không có trong mô hình cũng như kết quả ở đây.
+\textbf{Cách dùng tập kiểm tra.} Tập test chỉ được dùng để dự đoán. TF-IDF, k-NN, số bản sao khác, tỉ lệ nhãn theo sản phẩm và mọi mô hình đều chỉ học từ train và dev. Nhóm từng thử đếm bình luận trùng trên cả tập test và tự gán nhãn cho tập test để học thêm; cả hai cách đã được bỏ và không có trong mô hình cũng như kết quả ở đây.
 
 %% ============================================================
 \section{Kết quả}\label{sec:results}
 
 \subsection{So sánh các mô hình}\label{subsec:compare}
 
-Bảng~\ref{tab:main} so sánh các mô hình. Trong nhóm tuyến tính, SVM trên n-gram từ và ký tự đạt 0{,}725, SVM trên n-gram ký tự 0{,}724, Logistic Regression 0{,}721, SVM trên từ đã tách 0{,}684 và NB-SVM 0{,}667. N-gram ký tự tốt hơn từ đã tách, có thể vì bình luận hay viết tắt và sai chính tả. Transformer đơn lẻ tốt hơn TF-IDF; đọc thêm thông tin sản phẩm giúp PhoBERT tăng từ 0{,}778 lên 0{,}786 (tên) và 0{,}794 (mô tả), còn ViSoBERT giữ ở 0{,}750 (Phụ lục~\ref{secA5}). Trung bình xác suất của năm transformer chỉ đạt 0{,}790, thấp hơn stacking đầy đủ.
+Bảng~\ref{tab:main} so sánh các mô hình. Trong nhóm tuyến tính, SVM trên n-gram từ và ký tự đạt 0{,}725, SVM trên n-gram ký tự 0{,}724, Logistic Regression 0{,}721, SVM trên từ đã tách 0{,}684 và NB-SVM 0{,}667. N-gram ký tự tốt hơn từ đã tách, có thể vì bình luận hay viết tắt và sai chính tả. Transformer đơn lẻ tốt hơn TF-IDF; đọc thêm thông tin sản phẩm giúp PhoBERT tăng từ 0{,}778 lên 0{,}786 (tên) và 0{,}794 (mô tả), còn ViSoBERT giữ ở 0{,}750 (Phụ lục~\ref{secA3}). Trung bình xác suất của năm transformer chỉ đạt 0{,}790, thấp hơn stacking đầy đủ (0{,}807).
 
-Trên bảng xếp hạng public của Kaggle, stacking cổ điển đạt khoảng 0{,}776. Thêm embedding không tinh chỉnh từ multilingual-e5-base~\cite{wang2024e5} và bge-m3~\cite{chen2024bge} tăng lên 0{,}782; thay chúng bằng transformer đã tinh chỉnh đạt 0{,}806.
+Sau khi đồng bộ toàn bộ tầng 1 và tầng 2 về cùng cách chia 5 fold (\texttt{seed=42}) và sửa lỗi ba đặc trưng (\texttt{has\_url}, \texttt{dup}, đếm từ khoá theo ranh giới từ), điểm CV 5 fold (với 5 seed LightGBM) đạt 0{,}8066 (dao động giữa các fold từ 0{,}7885 đến 0{,}8210), thay cho con số trung bình 3 cách chia 0{,}8082 trước đây. Trên bảng xếp hạng public của Kaggle (bản nộp trước khi sửa), stacking cổ điển đạt khoảng 0{,}776; thêm embedding không tinh chỉnh từ multilingual-e5-base~\cite{wang2024e5} và bge-m3~\cite{chen2024bge} tăng lên 0{,}782; thay chúng bằng transformer đã tinh chỉnh đạt 0{,}806.
 
-\begin{table}[h]
+\begin{table}[htbp]
 \caption{F1-macro của các mô hình đơn lẻ và các phiên bản stacking}\label{tab:main}%
 \begin{tabular}{@{}lcc@{}}
 \toprule
-Mô hình & CV & Kaggle (public)\\
+Mô hình & CV & Kaggle (public)$^{\dagger}$\\
 \midrule
 SVM trên TF-IDF từ và ký tự (TF-IDF tốt nhất) & 0{,}725 & --\\
 PhoBERT đọc mô tả (transformer tốt nhất) & 0{,}794 & --\\
 Trung bình 5 transformer & 0{,}790 & --\\
 \midrule
-Stacking cổ điển (TF-IDF, k-NN, 38 đặc trưng) & 0{,}766 & 0{,}77647\\
-+ 13 đặc trưng liên hệ với sản phẩm & 0{,}772 & 0{,}77556\\
-+ embedding cố định (e5-base, bge-m3) & 0{,}789 & 0{,}78160\\
-\textbf{+ transformer tinh chỉnh, bỏ embedding cố định} & \textbf{0{,}808} & \textbf{0{,}80558}\\
+Stacking cổ điển (TF-IDF, k-NN, 38 đặc trưng) & 0{,}764 & 0{,}77647\\
++ 13 đặc trưng liên hệ với sản phẩm & 0{,}768 & 0{,}77556\\
++ embedding cố định (e5-base, bge-m3) & 0{,}789$^{*}$ & 0{,}78160\\
+\textbf{+ transformer tinh chỉnh, bỏ embedding cố định} & \textbf{0{,}807} & \textbf{0{,}80558}\\
 \botrule
 \end{tabular}
-\footnotetext{Ba dòng đầu: một cách chia fold, argmax. Stacking: ba cách chia, quy tắc~\eqref{eq:decide}.}
+\footnotetext{Ba dòng đầu: argmax. Các mốc stacking: quy tắc~\eqref{eq:decide} trên cùng 5 fold out-of-fold (\texttt{seed=42}). $^{\ast}$Mốc \texttt{e5-base + bge-m3} lưu từ lần chạy GPU Kaggle theo giao thức CV cũ (3 cách chia). $^{\dagger}$Điểm Kaggle public của bản đã nộp trước đợt sửa lỗi sau audit.}
 \vspace{-8pt}
 \end{table}
 
 \subsection{Phân tích cắt bỏ}\label{subsec:ablation}
 
-Bảng~\ref{tab:ablation} cho thấy transformer là thành phần quan trọng nhất: bỏ cả năm mô hình làm F1-macro giảm 0{,}036, chủ yếu ở lớp chỉ đánh giá thương hiệu (từ 0{,}686 xuống 0{,}604). Chỉ giữ transformer tốt nhất thì giảm 0{,}009, tức các transformer bù lỗi cho nhau. Các khối cổ điển chỉ đóng góp 0{,}001--0{,}004 mỗi khối; riêng TF-IDF và 38 đặc trưng cơ bản chưa cho lợi ích ổn định ở cả ba cách chia. Bảng đầy đủ ở Phụ lục~\ref{secA6}.
+Bảng~\ref{tab:ablation} cho thấy transformer là thành phần quan trọng nhất: bỏ cả năm mô hình làm F1-macro giảm 0{,}039 (ở cả 5/5 fold), chủ yếu ở lớp chỉ đánh giá thương hiệu (từ 0{,}682 xuống 0{,}600). Chỉ giữ transformer tốt nhất thì giảm 0{,}007 (5/5 fold), tức các transformer bù lỗi cho nhau. Ở giao thức 5 fold dùng chung (\texttt{seed=42}), các khối TF-IDF ($-0{,}0020$), k-NN ($-0{,}0014$), 2 ViSoBERT ($-0{,}0042$) và trộn Logistic Regression ($-0{,}0030$) đều làm giảm điểm ở 4/5 fold khi bị bỏ; 13 đặc trưng sản phẩm ($-0{,}0037$) và quy tắc $\omega_1=2$ ($-0{,}0015$) giảm ở 3/5 fold; riêng 38 đặc trưng cơ bản ($-0{,}0014$) mới giảm ở 2/5 fold. Bảng đầy đủ ở Phụ lục~\ref{secA4}.
 
-\begin{table}[h]
-\caption{F1-macro kiểm định chéo khi bỏ từng thành phần khỏi mô hình đầy đủ}\label{tab:ablation}%
+\begin{table}[htbp]
+\caption{F1-macro kiểm định chéo 5 fold khi bỏ từng thành phần khỏi mô hình đầy đủ}\label{tab:ablation}%
 \begin{tabular}{@{}lccc@{}}
 \toprule
-Cấu hình & F1-macro & Thay đổi & Số cách chia bị giảm\\
+Cấu hình & F1-macro & Thay đổi & Số fold bị giảm\\
 \midrule
-Mô hình đầy đủ & 0{,}8082 & -- & --\\
-Bỏ cả 5 transformer & 0{,}7721 & $-0{,}0361$ & 3/3\\
-Chỉ giữ 1 transformer (PhoBERT đọc mô tả) & 0{,}7991 & $-0{,}0090$ & 3/3\\
-Bỏ 2 ViSoBERT & 0{,}8032 & $-0{,}0050$ & 3/3\\
-Bỏ 38 đặc trưng cơ bản & 0{,}8044 & $-0{,}0037$ & 2/3\\
-Bỏ 5 mô hình TF-IDF & 0{,}8066 & $-0{,}0016$ & 2/3\\
-Bỏ k-NN & 0{,}8071 & $-0{,}0010$ & 3/3\\
+Mô hình đầy đủ & 0{,}8066 & -- & --\\
+Bỏ cả 5 transformer & 0{,}7677 & $-0{,}0389$ & 5/5\\
+Chỉ giữ 1 transformer (PhoBERT đọc mô tả) & 0{,}7993 & $-0{,}0073$ & 5/5\\
+Bỏ 2 ViSoBERT & 0{,}8024 & $-0{,}0042$ & 4/5\\
+Bỏ 13 đặc trưng liên hệ với sản phẩm & 0{,}8029 & $-0{,}0037$ & 3/5\\
+Bỏ 5 mô hình TF-IDF & 0{,}8046 & $-0{,}0020$ & 4/5\\
+Bỏ k-NN & 0{,}8052 & $-0{,}0014$ & 4/5\\
+Bỏ 38 đặc trưng cơ bản & 0{,}8052 & $-0{,}0014$ & 2/5\\
 \botrule
 \end{tabular}
 \vspace{-8pt}
@@ -267,38 +269,42 @@ Bỏ k-NN & 0{,}8071 & $-0{,}0010$ & 3/3\\
 
 \subsection{Kết quả từng lớp và phân tích lỗi}\label{subsec:error}
 
-Hai lớp khó nhất là đánh giá giả (F1 0{,}671) và chỉ thương hiệu (0{,}683), xem Hình~\ref{fig:cm}a.
+Trên cùng bộ dự đoán ngoài fold 5 fold dùng chung (\texttt{seed=42}, F1-macro 0{,}8066), hai lớp khó nhất là đánh giá giả (F1 0{,}681) và chỉ thương hiệu (F1 0{,}682), xem Hình~\ref{fig:cm}a.
 
-\begin{figure}[h]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.82\textwidth]{per_class_and_confusion.pdf}
-\caption{Dự đoán ngoài fold của mô hình đầy đủ trên train và dev, một cách chia fold (F1-macro 0{,}804). (a) Kết quả từng lớp. (b) Ma trận nhầm lẫn, phần trăm tính trên mỗi nhãn thật}\label{fig:cm}
+\caption{Dự đoán ngoài fold của mô hình đầy đủ trên train và dev, 5 fold dùng chung (\texttt{seed=42}, F1-macro 0{,}8066). (a) Kết quả từng lớp. (b) Ma trận nhầm lẫn, phần trăm tính trên mỗi nhãn thật}\label{fig:cm}
 \end{figure}
 
-Lỗi nhiều nhất là giữa lớp 0 và lớp 2 (Hình~\ref{fig:cm}b): 406 mẫu lớp 0 bị đoán thành lớp 2 và 326 mẫu ngược lại. Với lớp 1, phần lớn mẫu bị sai (53 trên 76) được đoán là lớp 0. Một nguyên nhân là nhãn không nhất quán: trong 134 bình luận chứa cụm ``chất lượng sản phẩm tuyệt vời'', 77 mang nhãn 0, 48 mang nhãn 1 và 9 mang nhãn 3. Bài báo của bộ dữ liệu~\cite{vandinh2022vispam} cũng ghi nhận độ đồng thuận gán nhãn chỉ đạt kappa trung bình 0{,}68.
+Lỗi nhiều nhất là giữa lớp 0 và lớp 2 (Hình~\ref{fig:cm}b): 411 mẫu lớp 0 bị đoán thành lớp 2 và 327 mẫu ngược lại. Với lớp 1, phần lớn mẫu bị sai (52 trên 74) được đoán là lớp 0. Một nguyên nhân là nhãn không nhất quán: trong 134 bình luận chứa cụm ``chất lượng sản phẩm tuyệt vời'', 77 mang nhãn 0, 48 mang nhãn 1 và 9 mang nhãn 3. Bài báo của bộ dữ liệu~\cite{vandinh2022vispam} cũng ghi nhận độ đồng thuận gán nhãn chỉ đạt kappa trung bình 0{,}68.
 
 %% ============================================================
 \section{Thảo luận}\label{sec:discussion}
 
-Điểm CV (0{,}808) và điểm test (0{,}806) gần nhau, nhưng thay đổi nhỏ trên CV không chắc lặp lại trên test: 13 đặc trưng về sản phẩm tăng CV 0{,}006 mà điểm test giảm 0{,}001 (Bảng~\ref{tab:main}).
+Điểm CV 5 fold out-of-fold (0{,}807) và điểm test của bản đã nộp (0{,}806) gần nhau, nhưng thay đổi nhỏ trên CV không chắc lặp lại trên test: 13 đặc trưng về sản phẩm tăng CV 0{,}004 (0{,}764 lên 0{,}768) nhưng điểm test public của bản cũ giảm 0{,}001 (Bảng~\ref{tab:main}).
 
-Mô hình có hai hạn chế. Chi phí suy luận cao vì phải chạy năm transformer, mỗi mô hình hai seed. Phần tăng điểm quyết định đến từ học sâu; riêng các mô hình cổ điển chưa vượt 0{,}78 trên tập test.
+Mô hình có hai hạn chế. Chi phí suy luận cao vì phải chạy năm transformer, mỗi mô hình hai seed (tổng 50 checkpoint khi suy luận từ 5 fold). Phần tăng điểm quyết định đến từ học sâu; riêng các mô hình cổ điển chưa vượt 0{,}78 trên tập test.
 
 %% ============================================================
 \section{Kết luận}\label{sec:conclusion}
 
-Mô hình stacking hai tầng đạt F1-macro 0{,}808 trên kiểm định chéo và 0{,}806 trên tập kiểm tra mà không dùng tập kiểm tra để tạo đặc trưng. Hướng phát triển là rà soát các nhãn không nhất quán, thu thập thêm đánh giá giả và nén mô hình.
+Mô hình stacking hai tầng đạt F1-macro 0{,}807 trên kiểm định chéo 5 fold out-of-fold dùng chung (và 0{,}806 trên bảng xếp hạng public của bản nộp Kaggle trước đợt sửa lỗi) mà không dùng tập kiểm tra để tạo đặc trưng. Hướng phát triển là rà soát các nhãn không nhất quán, thu thập thêm đánh giá giả và nén mô hình.
 
 \clearpage
 \backmatter
 
+\renewcommand{\appendixname}{Phụ lục}
+\counterwithin*{table}{section}
+\renewcommand{\thetable}{\Alph{section}\arabic{table}}
 \begin{appendices}
 
+\FloatBarrier
 \section{Quy trình huấn luyện và mô hình tầng 1}\label{secA1}
 
 Thuật toán~\ref{algo:stack} mô tả cách huấn luyện, Bảng~\ref{tab:linear} liệt kê các mô hình tuyến tính. Trong đó, NB-SVM nhân mỗi đặc trưng nhị phân với log tỉ số Naive Bayes của nó; chúng tôi dùng Logistic Regression một-chọi-tất-cả làm bộ phân lớp trên các đặc trưng này.
 
-\begin{algorithm}
+\begin{algorithm}[htbp]
 \caption{Huấn luyện stacking với dự đoán ngoài fold}\label{algo:stack}
 \begin{algorithmic}[1]
 \Require tập huấn luyện $D=\{(x_i,y_i)\}$, các mô hình tầng 1 $f_1,\dots,f_M$, đặc trưng thủ công $\phi$
@@ -314,7 +320,7 @@ Thuật toán~\ref{algo:stack} mô tả cách huấn luyện, Bảng~\ref{tab:li
 \end{algorithmic}
 \end{algorithm}
 
-\begin{table}[h]
+\begin{table}[htbp]
 \caption{Các mô hình tuyến tính ở tầng 1}\label{tab:linear}%
 \begin{tabular}{@{}lll@{}}
 \toprule
@@ -329,11 +335,12 @@ vi\_nblr & từ đã tách 1--3-gram, nhị phân & NB-SVM\\
 \end{tabular}
 \end{table}
 
-\section{Siêu tham số}\label{secA4}
+\FloatBarrier
+\section{Siêu tham số}\label{secA2}
 
-Bảng~\ref{tab:hyper} liệt kê các siêu tham số chính. Chương trình dùng Python 3.12, scikit-learn~\cite{pedregosa2011sklearn}, LightGBM và pyvi. Transformer được tinh chỉnh bằng PyTorch trên GPU; các bước còn lại chạy khoảng 7 phút trên CPU 8 nhân.
+Bảng~\ref{tab:hyper} liệt kê các siêu tham số chính. Chương trình dùng Python 3.13, scikit-learn~\cite{pedregosa2011sklearn}, LightGBM 4.7 và pyvi. Transformer được tinh chỉnh bằng PyTorch trên GPU; các bước còn lại chạy khoảng 5 phút trên CPU 8 nhân.
 
-\begin{table}[h]
+\begin{table}[htbp]
 \caption{Siêu tham số chính}\label{tab:hyper}%
 \begin{tabular}{@{}lp{8.6cm}@{}}
 \toprule
@@ -344,17 +351,18 @@ k-NN & cosine trên TF-IDF ký tự 2--5-gram, $k\in\{5,20\}$\\
 PhoBERT-base-v2 & tách từ bằng pyvi, tốc độ học $2\cdot10^{-5}$\\
 ViSoBERT & không tách từ, tốc độ học $3\cdot10^{-5}$\\
 Tinh chỉnh chung & độ dài tối đa 256, 4 epoch, batch 32, AdamW (weight decay 0{,}01), warm-up 6\%, cắt gradient 1{,}0, seed 42 và 1\\
-LightGBM & 600 vòng, tốc độ học 0{,}03, 15 lá, tối thiểu 20 mẫu mỗi lá, feature\_fraction 0{,}7, bagging\_fraction 0{,}8, $\lambda_2=1$, 5 seed\\
+LightGBM & 600 vòng, tốc độ học 0{,}03, 15 lá, tối thiểu 20 mẫu mỗi lá, feature\_fraction 0{,}7, bagging\_fraction 0{,}8, bagging\_freq 1, $\lambda_2=1$, deterministic = True, num\_threads = 1, 5 seed (dùng cả khi CV và huấn luyện cuối)\\
 Logistic Regression tầng 2 & đầu vào chuẩn hoá, $C=0{,}05$, tỉ lệ trộn 0{,}2\\
 \botrule
 \end{tabular}
 \end{table}
 
-\section{Kết quả theo seed}\label{secA5}
+\FloatBarrier
+\section{Kết quả theo seed}\label{secA3}
 
 Bảng~\ref{tab:seed} cho thấy trung bình hai seed luôn tốt hơn từng seed riêng lẻ.
 
-\begin{table}[h]
+\begin{table}[htbp]
 \caption{F1-macro ngoài fold của từng transformer theo seed}\label{tab:seed}%
 \begin{tabular}{@{}lccc@{}}
 \toprule
@@ -369,35 +377,36 @@ PhoBERT + mô tả sản phẩm & 0{,}7869 & 0{,}7874 & 0{,}7942\\
 \end{tabular}
 \end{table}
 
-\section{Phân tích cắt bỏ đầy đủ}\label{secA6}
+\FloatBarrier
+\section{Phân tích cắt bỏ đầy đủ}\label{secA4}
 
 Bảng~\ref{tab:ablfull} gồm mọi cấu hình đã đo.
 
-\begin{table}[h]
+\begin{table}[htbp]
 \caption{Phân tích cắt bỏ đầy đủ}\label{tab:ablfull}%
 \begin{tabular}{@{}lccc@{}}
 \toprule
-Cấu hình & F1-macro & Thay đổi & Số cách chia bị giảm\\
+Cấu hình & F1-macro & Thay đổi & Số fold bị giảm\\
 \midrule
-Mô hình đầy đủ & 0{,}8082 & -- & --\\
-Bỏ cả 5 transformer & 0{,}7721 & $-0{,}0361$ & 3/3\\
-Bỏ 3 PhoBERT & 0{,}7955 & $-0{,}0126$ & 3/3\\
-Chỉ giữ 1 transformer (PhoBERT đọc mô tả) & 0{,}7991 & $-0{,}0090$ & 3/3\\
-Bỏ 2 ViSoBERT & 0{,}8032 & $-0{,}0050$ & 3/3\\
-Bỏ 38 đặc trưng cơ bản & 0{,}8044 & $-0{,}0037$ & 2/3\\
-Không trộn Logistic Regression ở tầng 2 & 0{,}8051 & $-0{,}0031$ & 3/3\\
-Bỏ 13 đặc trưng liên hệ với sản phẩm & 0{,}8054 & $-0{,}0028$ & 3/3\\
-Bỏ 5 mô hình TF-IDF & 0{,}8066 & $-0{,}0016$ & 2/3\\
-Không nhân xác suất lớp 1 ($\omega_1=1$) & 0{,}8069 & $-0{,}0012$ & 2/3\\
-Bỏ k-NN & 0{,}8071 & $-0{,}0010$ & 3/3\\
+Mô hình đầy đủ & 0{,}8066 & -- & --\\
+Bỏ cả 5 transformer & 0{,}7677 & $-0{,}0389$ & 5/5\\
+Bỏ 3 PhoBERT & 0{,}7947 & $-0{,}0120$ & 4/5\\
+Chỉ giữ 1 transformer (PhoBERT đọc mô tả) & 0{,}7993 & $-0{,}0073$ & 5/5\\
+Bỏ 2 ViSoBERT & 0{,}8024 & $-0{,}0042$ & 4/5\\
+Bỏ 13 đặc trưng liên hệ với sản phẩm & 0{,}8029 & $-0{,}0037$ & 3/5\\
+Không trộn Logistic Regression ở tầng 2 & 0{,}8036 & $-0{,}0030$ & 4/5\\
+Bỏ 5 mô hình TF-IDF & 0{,}8046 & $-0{,}0020$ & 4/5\\
+Không nhân xác suất lớp 1 ($\omega_1=1$) & 0{,}8051 & $-0{,}0015$ & 3/5\\
+Bỏ k-NN & 0{,}8052 & $-0{,}0014$ & 4/5\\
+Bỏ 38 đặc trưng cơ bản & 0{,}8052 & $-0{,}0014$ & 2/5\\
 \botrule
 \end{tabular}
-\footnotetext{Trung bình ba cách chia fold ở tầng 2; mọi cấu hình dùng cùng các cách chia.}
+\footnotetext{F1-macro ngoài fold trên cùng cách chia 5 fold out-of-fold (\texttt{seed=42}), 5 seed LightGBM deterministic mỗi fold.}
 \end{table}
 
 \end{appendices}
 
-% In het cac bang phu luc truoc khi sang tai lieu tham khao
+% In hết các bảng phụ lục trước khi sang tài liệu tham khảo
 \clearpage
 
 \bibliography{sn-bibliography}% common bib file

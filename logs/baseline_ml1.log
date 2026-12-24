@@ -1,0 +1,27 @@
+train+dev: (15896, 9) | test: (3974, 9)
+level-1 wc_lr        CV F1-macro 0.7210
+level-1 wc_svm       CV F1-macro 0.7252
+level-1 ch16_svm     CV F1-macro 0.7243
+level-1 vi_svm       CV F1-macro 0.6841
+level-1 vi_nblr      CV F1-macro 0.6672
+k-NN label rates CV F1-macro 0.6169
+
+Level-2 5-fold CV (seed=42): F1-macro = 0.7641  (71 đặc trưng)  từng fold: [0.7567 0.7649 0.7634 0.7703 0.7645]
+              precision    recall  f1-score   support
+
+           0     0.9330    0.9330    0.9330     11695
+           1     0.6620    0.6184    0.6395       228
+           2     0.5897    0.6157    0.6024      1223
+           3     0.8882    0.8753    0.8817      2750
+
+    accuracy                         0.8941     15896
+   macro avg     0.7682    0.7606    0.7641     15896
+weighted avg     0.8949    0.8941    0.8945     15896
+
+Confusion matrix:
+ [[10912    52   482   249]
+ [   58   141     4    25]
+ [  441     0   753    29]
+ [  285    20    38  2407]]
+
+Đã ghi submission_classical_ml1.csv {0: 0.723, 1: 0.012, 2: 0.087, 3: 0.178}

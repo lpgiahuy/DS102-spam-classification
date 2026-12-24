@@ -13,7 +13,10 @@ TEXT_COLUMNS = ["comment", "product_name", "description", "category", "categorie
 
 
 def _find(name):
-    hits = sorted(DATA_DIR.glob(f"*{name}"))
+    exact = DATA_DIR / name
+    if exact.is_file():
+        return exact
+    hits = sorted(p for p in DATA_DIR.rglob(name) if p.is_file() and p.name == name)
     if not hits:
         raise FileNotFoundError(f"{name} not found in {DATA_DIR} (copy the data there or set DS102_DATA)")
     return hits[0]
@@ -41,11 +44,6 @@ def normalize_text(text):
     text = re.sub(r"\d+", " NUM ", text)
     text = re.sub(r"(.)\1{3,}", r"\1\1\1", text)
     return re.sub(r"\s+", " ", text).strip()
-
-
-def comment_counts(*frames):
-    """How often each normalised comment occurs across the given frames (duplicate-review signal)."""
-    return pd.concat([df.comment for df in frames]).map(normalize_text).value_counts()
 
 
 def f1_macro(y_true, y_pred):
