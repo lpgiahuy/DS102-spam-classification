@@ -106,6 +106,17 @@ def plot_per_class_and_confusion(y, pred, out_path):
     plt.close(fig)
 
 
+def signal_flags(pool):
+    """Per-row boolean EDA signals: copied description, repeated comment, brand-heavy, letter run."""
+    norm = pool.comment.map(normalize_text)
+    desc = pool.description.map(normalize_text)
+    in_desc = np.array([len(c) > 15 and c[:40] in d for c, d in zip(norm, desc)])
+    is_dup = norm.duplicated(keep=False).to_numpy()
+    kw = keyword_features(pool)
+    rep6 = pool.comment.str.lower().map(lambda s: bool(re.search(r"([^\W\d_])\1{5,}", s))).to_numpy()
+    return in_desc, is_dup, kw[:, 0] > kw[:, 1], rep6
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     pool, test = load_pool()
@@ -126,11 +137,8 @@ def main():
         print(f"  nhãn {lbl}: {'OK' if len(hits) > 0 else 'KHÔNG KHỚP'} ({len(hits)} dòng)")
 
     print("\n=== BẢNG 2 (EDA TRÊN TRAIN+DEV) ===")
-    in_desc = np.array([int(len(c) > 15 and c[:40] in d) for c, d in zip(norm, desc_norm)])
-    is_dup = (norm.map(vc) > 1).to_numpy()
+    in_desc, is_dup, more_brand, rep6 = signal_flags(pool)
     kw = keyword_features(pool)
-    more_brand = kw[:, 0] > kw[:, 1]
-    rep6 = pool.comment.str.lower().map(lambda s: bool(re.search(r"([^\W\d_])\1{5,}", s))).to_numpy()
     rows = {
         "Độ dài trung vị (ký tự)": [vn_int(np.median(pool.comment.str.len()[y == c])) for c in range(4)],
         "Chép mô tả (40 ký tự đầu)": [vn_float(100 * in_desc[y == c].mean(), 2) + "%" for c in range(4)],
