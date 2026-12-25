@@ -33,7 +33,7 @@ python report/make_report_artifacts.py
 
 Cùng pipeline này có ở dạng notebook gọn import trực tiếp từ `ds102/`: `notebooks/final_stacking.ipynb` (và `notebooks/baseline_embedding.ipynb` cho nhánh embedding cố định).
 
-LightGBM được cấu hình `deterministic=True`, `force_col_wise=True`, `num_threads=1` trong vòng `Parallel` nên chạy lại cho kết quả ổn định (`logs/train.log`: CV `0.8066`, khớp hoàn toàn với `ablation.py` và `report/make_report_artifacts.py`). File đã nộp Kaggle của bản này là `submissions/submission_final_v2.csv`; bản trước đợt sửa lỗi là `submissions/submission_final.csv` (public `0.80558`).
+LightGBM được cấu hình `deterministic=True`, `force_col_wise=True`, `num_threads=1` trong vòng `Parallel` nên chạy lại cho kết quả ổn định (`logs/train.log`: CV `0.8066`, khớp hoàn toàn với `ablation.py` và `report/make_report_artifacts.py`). File đã nộp Kaggle của bản này là `submissions/submission_final_v2.csv`, được tạo ở một môi trường khác (CV `0.8065`) nên số dòng mỗi nhãn lệch nhẹ so với `logs/train.log` (`[2901 46 331 696]` so với `[2895 47 332 700]`); `deterministic=True` chỉ bảo đảm kết quả lặp lại trên cùng môi trường. Bản trước đợt sửa lỗi là `submissions/submission_final.csv` (public `0.80558`).
 
 ## 2. Phương pháp
 
