@@ -21,6 +21,7 @@
 \usepackage{algorithmicx}%
 \usepackage{algpseudocode}%
 \usepackage{placeins}%
+\usepackage{etoolbox}%
 
 %%%% Gói bổ sung: vẽ sơ đồ kiến trúc
 \usepackage{tikz}
@@ -53,6 +54,7 @@
 %%%% Mọi trang dùng chung một lề (template mặc định in hai mặt nên trang chẵn, lẻ lệch nhau)
 \makeatletter
 \@twosidefalse
+\patchcmd{\@maketitle}{Contributing authors:}{Email tác giả:}{}{}
 \makeatother
 \setlength{\oddsidemargin}{\dimexpr(\oddsidemargin+\evensidemargin)/2\relax}
 \setlength{\evensidemargin}{\oddsidemargin}
@@ -236,14 +238,15 @@ Trung bình 5 transformer & 0{,}790 & --\\
 \midrule
 Stacking cổ điển (TF-IDF, k-NN, 38 đặc trưng) & 0{,}764 & 0{,}77647\\
 + 13 đặc trưng liên hệ với sản phẩm & 0{,}768 & 0{,}77556\\
-+ embedding cố định (e5-base, bge-m3) & 0{,}789$^{*}$ & 0{,}78160\\
++ embedding cố định (e5-base, bge-m3) & 0{,}787 & 0{,}78160\\
 \textbf{+ transformer tinh chỉnh, bỏ embedding cố định} & \textbf{0{,}807} & \textbf{0{,}80558}\\
 \botrule
 \end{tabular}
-\footnotetext{Ba dòng đầu: argmax. Các mốc stacking: quy tắc~\eqref{eq:decide} trên cùng 5 fold out-of-fold (\texttt{seed=42}). $^{\ast}$Mốc \texttt{e5-base + bge-m3} lưu từ lần chạy GPU Kaggle theo giao thức CV cũ (3 cách chia). $^{\dagger}$Điểm Kaggle public của bản đã nộp trước đợt sửa lỗi sau audit.}
+\footnotetext{Ba dòng đầu: argmax. Các mốc stacking: quy tắc~\eqref{eq:decide} trên cùng 5 fold out-of-fold (\texttt{seed=42}); riêng mốc embedding cố định, cả \texttt{bge-m3} lẫn \texttt{e5-base + bge-m3} cùng đạt 0{,}7871 (lưu tại \texttt{logs/baseline\_embedding.log}). $^{\dagger}$Điểm Kaggle public của bản đã nộp trước đợt sửa lỗi sau audit.}
 \vspace{-8pt}
 \end{table}
 
+\FloatBarrier
 \subsection{Phân tích cắt bỏ}\label{subsec:ablation}
 
 Bảng~\ref{tab:ablation} cho thấy transformer là thành phần quan trọng nhất: bỏ cả năm mô hình làm F1-macro giảm 0{,}039 (ở cả 5/5 fold), chủ yếu ở lớp chỉ đánh giá thương hiệu (từ 0{,}682 xuống 0{,}600). Chỉ giữ transformer tốt nhất thì giảm 0{,}007 (5/5 fold), tức các transformer bù lỗi cho nhau. Ở giao thức 5 fold dùng chung (\texttt{seed=42}), các khối TF-IDF ($-0{,}0020$), k-NN ($-0{,}0014$), 2 ViSoBERT ($-0{,}0042$) và trộn Logistic Regression ($-0{,}0030$) đều làm giảm điểm ở 4/5 fold khi bị bỏ; 13 đặc trưng sản phẩm ($-0{,}0037$) và quy tắc $\omega_1=2$ ($-0{,}0015$) giảm ở 3/5 fold; riêng 38 đặc trưng cơ bản ($-0{,}0014$) mới giảm ở 2/5 fold. Bảng đầy đủ ở Phụ lục~\ref{secA4}.
@@ -335,7 +338,7 @@ vi\_nblr & từ đã tách 1--3-gram, nhị phân & NB-SVM\\
 \end{tabular}
 \end{table}
 
-\FloatBarrier
+\clearpage
 \section{Siêu tham số}\label{secA2}
 
 Bảng~\ref{tab:hyper} liệt kê các siêu tham số chính. Chương trình dùng Python 3.13, scikit-learn~\cite{pedregosa2011sklearn}, LightGBM 4.7 và pyvi. Transformer được tinh chỉnh bằng PyTorch trên GPU; các bước còn lại chạy khoảng 5 phút trên CPU 8 nhân.
@@ -377,7 +380,7 @@ PhoBERT + mô tả sản phẩm & 0{,}7869 & 0{,}7874 & 0{,}7942\\
 \end{tabular}
 \end{table}
 
-\FloatBarrier
+\clearpage
 \section{Phân tích cắt bỏ đầy đủ}\label{secA4}
 
 Bảng~\ref{tab:ablfull} gồm mọi cấu hình đã đo.
@@ -409,6 +412,9 @@ Bỏ 38 đặc trưng cơ bản & 0{,}8052 & $-0{,}0014$ & 2/5\\
 % In hết các bảng phụ lục trước khi sang tài liệu tham khảo
 \clearpage
 
+{\interlinepenalty=10000
+\enlargethispage{1\baselineskip}
 \bibliography{sn-bibliography}% common bib file
+}
 
 \end{document}
