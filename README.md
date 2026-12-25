@@ -5,7 +5,7 @@
 Đầu vào là một review trên sàn thương mại điện tử, đầu ra là một trong 4 nhãn:
 0 no-spam, 1 fake review, 2 review on brand only, 3 non-review. Độ đo: **F1-macro**.
 
-**Kết quả bản cuối: F1-macro CV 5-fold out-of-fold dùng chung (`seed=42`) `0.8066` (bản nộp Kaggle trước đợt sửa lỗi đạt public leaderboard `0.80558`).**
+**Kết quả bản cuối: F1-macro CV 5-fold out-of-fold dùng chung (`seed=42`) `0.8066`; Kaggle public leaderboard `0.81325`.**
 
 **Báo cáo:** [`bao_cao_pdf/BaoCao_DS102.pdf`](bao_cao_pdf/BaoCao_DS102.pdf)
 
@@ -33,7 +33,7 @@ python report/make_report_artifacts.py
 
 Cùng pipeline này có ở dạng notebook gọn import trực tiếp từ `ds102/`: `notebooks/final_stacking.ipynb` (và `notebooks/baseline_embedding.ipynb` cho nhánh embedding cố định).
 
-LightGBM được cấu hình `deterministic=True`, `force_col_wise=True`, `num_threads=1` trong vòng `Parallel` nên chạy lại cho kết quả ổn định (`logs/train.log`: CV `0.8066`, khớp hoàn toàn với `ablation.py` và `report/make_report_artifacts.py`). File đã nộp Kaggle trước đợt sửa lỗi là `submissions/submission_final.csv`.
+LightGBM được cấu hình `deterministic=True`, `force_col_wise=True`, `num_threads=1` trong vòng `Parallel` nên chạy lại cho kết quả ổn định (`logs/train.log`: CV `0.8066`, khớp hoàn toàn với `ablation.py` và `report/make_report_artifacts.py`). File đã nộp Kaggle của bản này là `submissions/submission_final_v2.csv`, được tạo ở một môi trường khác (CV `0.8065`) nên số dòng mỗi nhãn lệch nhẹ so với `logs/train.log` (`[2901 46 331 696]` so với `[2895 47 332 700]`); `deterministic=True` chỉ bảo đảm kết quả lặp lại trên cùng môi trường. Bản trước đợt sửa lỗi là `submissions/submission_final.csv` (public `0.80558`).
 
 ## 2. Phương pháp
 
@@ -52,14 +52,14 @@ Mọi mô hình tầng 1, `target_encoding`, `dup` (đếm riêng trong từng f
 
 ## 3. Kết quả
 
-| Bản | F1-macro CV (5-fold, `seed=42`) | Public (bản đã nộp)* |
+| Bản | F1-macro CV (5-fold, `seed=42`) | Public* |
 |---|---|---|
 | ML cổ điển (`baselines/train_classical.py --no-product-features`, 71 đặc trưng) | 0.7641 | 0.77647 |
 | + 13 đặc trưng liên hệ với sản phẩm (`baselines/train_classical.py`, 84 đặc trưng) | 0.7677 | 0.77556 |
 | + embedding cố định `multilingual-e5-base` và `bge-m3`, không fine-tune (`baselines/train_embed.py`) | 0.7871** | 0.78160 |
-| **+ PhoBERT/ViSoBERT fine-tune, bỏ embedding cố định (`train.py`, 104 đặc trưng)** | **0.8066** | **0.80558** |
+| **+ PhoBERT/ViSoBERT fine-tune, bỏ embedding cố định (`train.py`, 104 đặc trưng)** | **0.8066** | **0.81325** |
 
-\* Cột Public giữ nguyên điểm bảng xếp hạng Kaggle của bản đã nộp trước khi đồng bộ cách chia CV và sửa lỗi đặc trưng (`has_url`, `dup`, `keyword_features`, `nonalpha_tail`).  
+\* Dòng cuối là điểm Kaggle của code hiện tại (`submission_final_v2.csv`, nộp 25/12/2026; bản trước khi sửa đạt `0.80558`). Ba dòng đầu giữ nguyên điểm của bản đã nộp trước khi đồng bộ cách chia CV và sửa lỗi đặc trưng (`has_url`, `dup`, `keyword_features`, `nonalpha_tail`).  
 \** Kết quả lưu tại `logs/baseline_embedding.log` theo giao thức 5-fold dùng chung (`seed=42`): riêng `e5-base` đạt `0.7832`; cả `bge-m3` (được chọn) lẫn `e5-base + bge-m3` đều đạt `0.7871`.
 
 F1 từng nhãn của bản cuối (`logs/train.log`): `0.9482 / 0.6814 / 0.6825 / 0.9144` (từng fold: `[0.8039, 0.8089, 0.8210, 0.8103, 0.7885]`).
@@ -98,7 +98,7 @@ baselines/                   hai bản so sánh: ML cổ điển, embedding cố
 notebooks/                   final_stacking, baseline_embedding (import từ ds102), finetune_transformer
 tests/                       unit test kiểm tra các bất biến đặc trưng, cache, fold, schema nộp
 artifacts/                   cách chia fold và dự đoán của transformer
-submissions/                 file đã nộp Kaggle trước đợt sửa lỗi: ml1, ml2 và bản cuối
+submissions/                 file đã nộp Kaggle: ml1, ml2, final (trước đợt sửa lỗi) và final_v2 (code hiện tại)
 bao_cao_pdf/                 báo cáo PDF
 report/                      mã nguồn LaTeX, BibTeX, script sinh bảng/hình (make_report_artifacts.py) và figures/
 logs/                        kết quả chạy (train, ablation, baseline_ml1, baseline_ml, baseline_embedding, report_artifacts)
