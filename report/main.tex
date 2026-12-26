@@ -228,6 +228,7 @@ Stacking cổ điển (TF-IDF, k-NN, 38 đặc trưng) & 0{,}764 & 0{,}77647\\
 
 Bảng~\ref{tab:ablfull} (Phụ lục~\ref{secA4}) cho thấy transformer là thành phần quan trọng nhất: bỏ cả năm mô hình làm F1-macro giảm 0{,}039 (ở cả 5/5 fold), chủ yếu ở lớp chỉ đánh giá thương hiệu (từ 0{,}682 xuống 0{,}600). Chỉ giữ transformer tốt nhất thì giảm 0{,}007 (5/5 fold), cho thấy các transformer bù lỗi cho nhau. Ở giao thức 5 fold dùng chung (\texttt{seed=42}), các khối TF-IDF ($-0{,}0020$), k-NN ($-0{,}0014$), 2 ViSoBERT ($-0{,}0042$) và trộn Logistic Regression ($-0{,}0030$) đều làm giảm điểm ở 4/5 fold khi bị bỏ; 13 đặc trưng sản phẩm ($-0{,}0037$) và quy tắc $\omega_1=2$ ($-0{,}0015$) giảm ở 3/5 fold; riêng 38 đặc trưng cơ bản ($-0{,}0014$) mới giảm ở 2/5 fold.
 
+\clearpage
 \subsection{Kết quả từng lớp và phân tích lỗi}\label{subsec:error}
 
 Trên cùng bộ dự đoán ngoài fold 5 fold dùng chung (\texttt{seed=42}, F1-macro 0{,}8066), hai lớp khó nhất là đánh giá giả (F1 0{,}681) và chỉ thương hiệu (F1 0{,}682), xem Hình~\ref{fig:cm}a.
@@ -283,7 +284,7 @@ Nhãn & Bình luận\\
 \end{tabular}
 \end{table}
 
-\FloatBarrier
+\clearpage
 \section{Quy trình huấn luyện và mô hình tầng 1}\label{secA1}
 
 Thuật toán~\ref{algo:stack} mô tả cách huấn luyện, Bảng~\ref{tab:linear} liệt kê các mô hình tuyến tính. Trong đó, NB-SVM nhân mỗi đặc trưng nhị phân với log tỉ số Naive Bayes của nó; chúng tôi dùng Logistic Regression một-chọi-tất-cả làm bộ phân lớp trên các đặc trưng này.

@@ -4,11 +4,11 @@
 """
 import sys
 
-import matplotlib.pyplot as plt  # backend is set to Agg by make_report_artifacts
+# must come before pyplot: sets the Agg backend and puts ROOT on sys.path
+from make_report_artifacts import FIG_DIR, LABEL_NAMES, signal_flags, vn_float, vn_int
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-
-from make_report_artifacts import FIG_DIR, LABEL_NAMES, signal_flags, vn_float, vn_int  # also puts ROOT on sys.path
 
 from ds102.data import load_splits, normalize_text
 
@@ -70,7 +70,8 @@ def main():
          f"Phân bố nhãn (train + dev, {vn_int(len(y))} mẫu)", LABEL_NAMES)
     save(fig, "labels.png")
 
-    in_desc, is_dup, more_brand, rep6 = signal_flags(pool)
+    in_desc, is_dup, kw, rep6 = signal_flags(pool)
+    more_brand = kw[:, 0] > kw[:, 1]
     signals = [
         ("Độ dài trung vị (ký tự)", length, "median"),
         ("Chép mô tả sản phẩm", in_desc, "rate"),
