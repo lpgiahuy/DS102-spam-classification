@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Review này thật hay rác?</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+:root{--ink:#171412;--paper:#efe9dc;--hi:#ffd43b;--stamp:#d6336c;--bar:#2a78d6}
+body{font-family:'Be Vietnam Pro',sans-serif;--stage-bg:#171412}
+.slide{color:var(--ink);background:var(--paper) radial-gradient(#17141214 2px,transparent 2px) 0 0/28px 28px}
+.slide>*{position:absolute}h1,h2,p{margin:0}
+h1{left:130px;top:230px;font:800 138px/1.02 'Bricolage Grotesque',sans-serif}
+h2{left:130px;top:150px;font:800 82px/1.15 'Bricolage Grotesque',sans-serif;width:1700px}
+h1 span,h2 span,.score span{background:var(--hi);padding:0 14px}
+.k{left:130px;top:80px;font-size:28px}.foot{left:130px;top:970px;font-size:30px;font-weight:600}
+.text{font-size:38px;line-height:1.5}.arrow{font-size:80px}
+.card{box-sizing:border-box;background:#fff;border:3px solid var(--ink);box-shadow:12px 12px 0 var(--ink);padding:22px 34px;font-size:30px;line-height:1.45}
+.card em{display:block;font-style:normal;font-weight:600;color:var(--stamp)}
+.card strong{display:block;font:800 80px/1.1 'Bricolage Grotesque',sans-serif}
+.stars{color:#f08c00;font-size:38px}
+.stamp{position:absolute;right:-20px;top:-34px;border:6px solid var(--stamp);color:var(--stamp);background:#fff;font:800 36px 'Bricolage Grotesque',sans-serif;padding:2px 18px;transform:rotate(9deg)}
+.bar{display:flex;align-items:center;gap:24px;font-size:34px}.bar span{width:440px}
+.bar i{height:62px;background:var(--bar);border-radius:0 4px 4px 0}.bar b{font-size:38px;white-space:nowrap}
+.bar.hi span{background:var(--hi);width:420px;padding:6px 10px}
+.score{left:130px;top:730px;font:800 160px/1 'Bricolage Grotesque',sans-serif}
+.num{position:fixed;right:20px;bottom:14px;color:#aaa;font-size:16px;z-index:9}
+@keyframes up{from{opacity:0;translate:0 30px}}.visible .r{animation:up .6s both}
+@media (prefers-reduced-motion:reduce){.visible .r{animation:none}}
+@media print{.num{display:none}}
+</style></head><body><div class="deck-viewport"><main class="deck-stage">
+<!-- LỜI NÓI: (15s) Giới thiệu nhóm. Lớp mình làm chung đề, nên nhóm em xin đi thẳng vào phần của nhóm. -->
+<section class="slide"><p class="k">DS102 · Học máy thống kê · 29/12/2026</p><h1 class="r">Review này<br><span>thật</span> hay<br><span>rác</span>?</h1><div class="card r" style="left:1150px;top:190px;width:560px;transform:rotate(-2deg);animation-delay:0.2s"><div class="stars">★★★★★</div>Chất lượng sản phẩm tuyệt vời, giao hàng nhanh, đóng gói rất cẩn thận<div class="stamp">GIẢ</div></div><div class="card r" style="left:1230px;top:590px;width:560px;transform:rotate(2deg);animation-delay:0.4s"><div class="stars">★★★★★</div>Jsjfbejdbjwndbejxnekcnejbvkd…<div class="stamp">NON-REVIEW</div></div><p class="foot">Phân loại đánh giá rác tiếng Việt: Nguyễn Huy Hoàng · Nguyễn Phi Hoàng · Lê Phạm Gia Huy</p></section>
+<!-- LỜI NÓI: (30s) Đánh giá giả chỉ có 228 mẫu nhưng vẫn tính một phần tư F1-macro. Số sao không giúp được, vì nhãn nào cũng hơn 90% là 5 sao. -->
+<section class="slide"><p class="k">Dữ liệu · 15.896 mẫu có nhãn</p><h2 class="r">Đánh giá giả: <span>1,4% dữ liệu, ¼ điểm</span></h2><div class="bar r" style="left:130px;top:360px;animation-delay:0.10s"><span>0 · Không rác</span><i style="width:949px"></i><b>11.695 (73,6%)</b></div><div class="bar r hi" style="left:130px;top:470px;animation-delay:0.18s"><span>1 · Đánh giá giả</span><i style="width:19px"></i><b>228 (1,4%)</b></div><div class="bar r" style="left:130px;top:580px;animation-delay:0.26s"><span>2 · Chỉ thương hiệu</span><i style="width:100px"></i><b>1.223 (7,7%)</b></div><div class="bar r" style="left:130px;top:690px;animation-delay:0.34s"><span>3 · Không phải đánh giá</span><i style="width:223px"></i><b>2.750 (17,3%)</b></div><p class="foot">Ở nhãn nào cũng có hơn 90% bình luận 5 sao, nên số sao gần như không giúp phân loại.</p></section>
+<!-- LỜI NÓI: (45s) Đây là bốn dấu hiệu nhóm tìm được. Mỗi dấu hiệu được đưa vào mô hình thành đặc trưng. -->
+<section class="slide"><p class="k">EDA · train + dev</p><h2 class="r">Dấu hiệu của <span>từng loại rác</span></h2><div class="card r" style="left:130px;top:370px;width:790px;transform:rotate(-1deg);animation-delay:0.1s"><em>Đánh giá giả</em><strong>223</strong>ký tự (trung vị), so với 92 ở bình luận thường</div><div class="card r" style="left:1000px;top:370px;width:790px;transform:rotate(1deg);animation-delay:0.2s"><em>Đánh giá giả</em><strong>10,5%</strong>chép mô tả sản phẩm, so với 0,04%</div><div class="card r" style="left:130px;top:700px;width:790px;transform:rotate(1deg);animation-delay:0.3s"><em>Chỉ thương hiệu</em><strong>62,3%</strong>nói về cửa hàng nhiều hơn về sản phẩm</div><div class="card r" style="left:1000px;top:700px;width:790px;transform:rotate(-1deg);animation-delay:0.4s"><em>Không phải đánh giá</em><strong>16,4%</strong>có chữ cái lặp liền từ 6 lần</div></section>
+<!-- LỜI NÓI: (60s) Tầng 1 dự đoán ngoài fold, tầng 2 học trên 104 cột. Nhân xác suất lớp 1 lên 2 vì quá hiếm. -->
+<section class="slide"><p class="k">Giải pháp</p><h2 class="r">Stacking <span>hai tầng</span></h2><div class="card r" style="left:130px;top:330px;width:760px;transform:rotate(0deg);animation-delay:0.1s"><b>TF-IDF + LR, SVM, NB-SVM</b><br>20 cột</div><div class="card r" style="left:130px;top:495px;width:760px;transform:rotate(0deg);animation-delay:0.2s"><b>k láng giềng gần nhất</b><br>13 cột</div><div class="card r" style="left:130px;top:660px;width:760px;transform:rotate(0deg);animation-delay:0.3s"><b>PhoBERT + ViSoBERT đã tinh chỉnh</b><br>5 cấu hình × 2 seed · 20 cột</div><div class="card r" style="left:130px;top:825px;width:760px;transform:rotate(0deg);animation-delay:0.4s"><b>Đặc trưng thủ công từ EDA</b><br>51 cột</div><p class="arrow" style="left:935px;top:605px">→</p><div class="card r" style="left:1060px;top:540px;width:380px;transform:rotate(0deg);animation-delay:0.5s"><b>Tầng 2</b><br>0,8 LightGBM<br>+ 0,2 LR</div><p class="arrow" style="left:1480px;top:605px">→</p><div class="card r" style="left:1590px;top:540px;width:220px;transform:rotate(0deg);animation-delay:0.6s"><b>2·p₁</b><br>argmax</div></section>
+<!-- LỜI NÓI: (60s) Nhóm bỏ từng thành phần rồi chạy lại 5 fold. Transformer quyết định điểm số, các phần còn lại đóng góp ít. -->
+<section class="slide"><p class="k">Phân tích cắt bỏ · F1-macro CV 0,807</p><h2 class="r">Thành phần nào <span>quan trọng nhất?</span></h2><div class="bar r hi" style="left:130px;top:330px;animation-delay:0.10s"><span>Cả 5 transformer</span><i style="width:949px"></i><b>−0,039</b></div><div class="bar r" style="left:130px;top:440px;animation-delay:0.18s"><span>Giữ lại 1 transformer</span><i style="width:178px"></i><b>−0,007</b></div><div class="bar r" style="left:130px;top:550px;animation-delay:0.26s"><span>2 ViSoBERT</span><i style="width:102px"></i><b>−0,004</b></div><div class="bar r" style="left:130px;top:660px;animation-delay:0.34s"><span>13 đặc trưng sản phẩm</span><i style="width:90px"></i><b>−0,004</b></div><div class="bar r" style="left:130px;top:770px;animation-delay:0.42s"><span>TF-IDF</span><i style="width:48px"></i><b>−0,002</b></div><div class="bar r" style="left:130px;top:880px;animation-delay:0.50s"><span>k-NN</span><i style="width:34px"></i><b>−0,001</b></div><p class="foot">Năm dòng dưới đều nhỏ hơn dao động giữa các fold (0,789–0,821); bốn dòng cuối không giảm đều cả 5/5 fold.</p></section>
+<!-- LỜI NÓI: (45s) Nhóm đã bỏ hai cách làm có dùng tập test và sửa ba đặc trưng bị lỗi. Sau khi sửa, điểm public tăng. -->
+<section class="slide"><p class="k">Kỷ luật đánh giá</p><h2 class="r">Sửa lỗi đặc trưng, <span>điểm public tăng</span></h2><div class="card r" style="left:130px;top:370px;width:790px;transform:rotate(-1deg);animation-delay:0.1s"><em>Đã bỏ</em>Đếm bình luận trùng trên cả tập test<br>Tự gán nhãn test để học thêm<div class="stamp">BỎ</div></div><div class="card r" style="left:1000px;top:370px;width:790px;transform:rotate(1deg);animation-delay:0.2s"><em>Đã sửa</em>Đặc trưng URL, đếm bản sao, đếm từ khoá<br>Mọi tầng dùng chung một cách chia 5 fold<div class="stamp">SỬA</div></div><p class="score r" style="animation-delay:.4s">0,806 → <span>0,813</span></p><p class="foot">Kaggle public, trước và sau khi sửa lỗi đặc trưng</p></section>
+<!-- LỜI NÓI: (45s) Một nguyên nhân gây lỗi là nhãn không nhất quán. Nhóm em xin hết, mời thầy và các bạn đặt câu hỏi. -->
+<section class="slide"><p class="k">Phân tích lỗi</p><h2 class="r">Một cụm từ <span>bị gán ba nhãn</span></h2><div class="card r" style="left:130px;top:350px;width:900px;transform:rotate(-1deg);animation-delay:0.1s"><div class="stars">★★★★★</div>“chất lượng sản phẩm tuyệt vời” xuất hiện trong 134 bình luận</div><div class="card r" style="left:1150px;top:330px;width:640px;transform:rotate(1deg);animation-delay:0.2s"><strong>77</strong>gán Không rác<strong>48</strong>gán Đánh giá giả<strong>9</strong>gán Không phải đánh giá</div><p class="text" style="left:130px;top:650px;width:900px">Nhầm nhiều nhất: Không rác ↔ Chỉ thương hiệu (411 và 327 mẫu).<br><br>Độ đồng thuận giữa người gán nhãn chỉ đạt kappa 0,68.</p><p class="foot">Cảm ơn thầy và các bạn. Mời đặt câu hỏi.</p></section>
+<!-- LỜI NÓI: Dự phòng cho hỏi đáp. -->
+<section class="slide"><p class="k">Dự phòng · dự đoán ngoài fold</p><h2 class="r">F1 <span>từng lớp</span></h2><div class="bar r" style="left:130px;top:360px;animation-delay:0.10s"><span>0 · Không rác</span><i style="width:949px"></i><b>0,948</b></div><div class="bar r" style="left:130px;top:470px;animation-delay:0.18s"><span>1 · Đánh giá giả</span><i style="width:682px"></i><b>0,681</b></div><div class="bar r" style="left:130px;top:580px;animation-delay:0.26s"><span>2 · Chỉ thương hiệu</span><i style="width:683px"></i><b>0,682</b></div><div class="bar r" style="left:130px;top:690px;animation-delay:0.34s"><span>3 · Không phải đánh giá</span><i style="width:914px"></i><b>0,914</b></div></section>
+</main></div><div class="num"></div><script>
+const S=[...document.querySelectorAll('.slide')],stage=document.querySelector('.deck-stage'),num=document.querySelector('.num');let i=0,x=0;
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(${(innerWidth-1920*s)/2}px,${(innerHeight-1080*s)/2}px) scale(${s})`}
+function go(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((e,k)=>{e.classList.toggle('active',k===i);e.classList.toggle('visible',k===i)});num.textContent=`${i+1} / ${S.length}`;history.replaceState(null,'','#'+(i+1))}
+addEventListener('resize',fit);
+addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();document.body.removeAttribute('contenteditable');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!DOCTYPE html>'+document.documentElement.outerHTML],{type:'text/html'}));a.download='slides.html';a.click();return}
+ if(e.key==='Escape'){document.body.contentEditable=false;return}
+ if(document.body.isContentEditable)return;
+ if(e.key==='e'){document.body.contentEditable=true;return}
+ if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key))go(i+1);
+ if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key))go(i-1);
+ if(e.key==='Home')go(0);if(e.key==='End')go(S.length-1)});
+addEventListener('click',()=>{if(!document.body.isContentEditable)go(i+1)});
+addEventListener('touchstart',e=>x=e.touches[0].clientX);
+addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-x;if(Math.abs(d)>50){e.preventDefault();go(i+(d<0?1:-1))}});
+fit();go((+location.hash.slice(1)||1)-1);
+</script></body></html>
